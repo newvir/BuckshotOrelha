@@ -90,6 +90,13 @@ button{font-family:'Pixelify Sans',sans-serif;cursor:pointer}
 #alma{display:flex;gap:.25cqw}#alma i{width:1.5cqw;height:.9cqw;background:#142014;border:.12cqw solid #2c3a2c}#alma i.on{background:#d1322b;border-color:#ff7a6e;box-shadow:0 0 .6cqw #d1322b}#alma i.half{background:linear-gradient(90deg,#d1322b 50%,#142014 50%)}
 #center-text small{white-space:pre-line;line-height:1.35}
 #eItems .slot{cursor:pointer}
+#shells .cap{display:flex;flex-direction:column;align-items:center;gap:.2cqw;position:relative}
+#shells .cap b{font-family:'Pixelify Sans',sans-serif;font-size:1.1cqw;line-height:1}
+#shells .cap.v b{color:#ff6a5e}#shells .cap.z b{color:#e8e2c8}
+
+#shells .cap.nx img,#shells .cap.nx .unk{outline:.25cqw solid var(--lamp);outline-offset:.2cqw}
+#next{position:absolute;left:50%;bottom:51%;translate:-50% 0;font-family:'Pixelify Sans',sans-serif;font-size:2.2cqw;padding:.4cqw 1.2cqw;border:.25cqw solid;display:none;white-space:nowrap;box-shadow:0 .3cqw 0 #000}
+#next.on{display:block}#next.v{background:#3a0d0a;color:#ff7a6e;border-color:#d1322b}#next.z{background:#1f1e17;color:#efe6c8;border-color:#c9c2a4}
 #rot{position:fixed;inset:0;z-index:50;background:#07080a;color:var(--ink);display:none;place-items:center;text-align:center;font-family:'Pixelify Sans';font-size:22px;padding:24px}
 #rot span{display:block;font-size:56px;margin-bottom:12px}
 @media (orientation:portrait) and (max-width:900px){#rot.show{display:grid}}
@@ -222,6 +229,7 @@ button{font-family:'Pixelify Sans',sans-serif;cursor:pointer}
     <div id="center">
       <img id="gun" src="assets/ui_revolver.webp" alt="">
       <div id="shells"></div>
+      <div id="next"></div>
       <div id="readout"><div id="msg"></div>
       <div id="info"></div></div>
     </div>
@@ -463,7 +471,8 @@ function render(){
  $('eItems').innerHTML=F.e.items.map((i,k)=>`<div class="slot${k>=(F.eShown||0)?' pop':''}" data-k="${k}" title="${ITEMS[i].n}"><img src="${A(IMG[i])}" alt="${ITEMS[i].n}"></div>`).join('');
  F.eShown=F.e.items.length;const pi=$('pItems');pi.innerHTML='';const pShown=F.pShown||0;F.pShown=F.p.items.length;
  F.p.items.forEach((it,k)=>{const b=document.createElement('button');b.className='slot'+(ITEMS[it].x?' stolen':'')+(k===sel?' sel':'')+(k>=pShown?' pop':'');b.setAttribute('aria-label',ITEMS[it].n);b.innerHTML=`<img src="${A(IMG[it])}" alt="">`;b.onclick=()=>clickItem(k);pi.appendChild(b)});
- const sh=$('shells');sh.innerHTML=F.shells.map((s,k)=>{const kn=F.pk[k];return kn?`<img src="${A(kn==='L'?'ui_capsula_viva':'ui_capsula_vazia')}" alt="">`:'<div class="unk"></div>'}).join('');
+ const sh=$('shells');sh.innerHTML=F.shells.map((s,k)=>{const kn=F.pk[k];const nx=k===0?' nx':'';return kn?`<span class="cap${nx} ${kn==='L'?'v':'z'}"><img src="${A(kn==='L'?'ui_capsula_viva':'ui_capsula_vazia')}" alt="${kn==='L'?'viva':'vazia'}"><b>${kn==='L'?'VIVA':'VAZIA'}</b></span>`:`<span class="cap${nx}"><div class="unk"></div></span>`}).join('');
+ const nk=F.pk[0];$('next').className=nk?(nk==='L'?'on v':'on z'):'';$('next').textContent=nk?(nk==='L'?'PRÓXIMA: VIVA':'PRÓXIMA: VAZIA'):'';
  const L=F.shells.filter(s=>s==='L').length;
  $('info').textContent=`Tambor: ${F.shells.length} · carregadas ${F.liveKnown} vivas / ${F.blankKnown} vazias`+(F.p.dbl?' · Peito ativo (2 de dano)':'')+(F.p.shield?' · Bigode de Aço ativo':'');
  $('almaw').style.display=F.tut?'none':'flex';
