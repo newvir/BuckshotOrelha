@@ -433,6 +433,25 @@ button.rc:not(:disabled):hover img,button.rc.sel img{filter:drop-shadow(0 0 .8cq
 .rhint{position:absolute;left:50%;bottom:24%;translate:-50% 0;z-index:8;font-family:'Pixelify Sans',sans-serif;font-size:1.4cqw;color:#f2e6b8;background:rgba(10,12,8,.75);border:.15cqw solid #5d5233;padding:.2cqw .9cqw;border-radius:.3cqw;pointer-events:none}
 .rpaws,.rgun{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 84%,transparent 100%)}
 .rgun.self{height:230%;bottom:-40%;filter:brightness(.8);animation:rself .6s ease-in forwards}@keyframes rself{from{translate:0 30%}to{translate:0 0;scale:1.08}}
+.ritems-fx{position:absolute;inset:0;z-index:7;pointer-events:none}
+.ritems-fx>*{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%}
+.rit{display:flex;flex-direction:column;align-items:center;animation:ritup 1.8s ease-out forwards}
+.rit img{width:7cqw;height:7cqw;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 1.2cqw rgba(255,230,140,.9)) drop-shadow(0 .3cqw 0 #000)}
+.rit b{font-family:'Pixelify Sans',sans-serif;font-size:3cqw;color:#7dff8a;text-shadow:0 .25cqw 0 #000,0 0 1cqw #7dff8a}
+.rit.u-peito b{color:#ff6a5e;text-shadow:0 .25cqw 0 #000,0 0 1cqw #ff3b30}
+@keyframes ritup{0%{opacity:0;scale:.3;translate:-50% -20%}18%{opacity:1;scale:1.15;translate:-50% -70%}70%{opacity:1;scale:1;translate:-50% -95%}100%{opacity:0;translate:-50% -130%}}
+.rring{width:6cqw;height:6cqw;border:.4cqw solid #f2c94c;border-radius:50%;animation:rring 1.2s ease-out forwards}.rring.r2{animation-delay:.35s;opacity:0}
+@keyframes rring{0%{opacity:1;scale:.4}100%{opacity:0;scale:4}}
+.rshield img{width:12cqw;opacity:.85;filter:drop-shadow(0 0 2cqw #9fd0ff);animation:rsh 1.6s ease-out forwards}
+@keyframes rsh{0%{opacity:0;scale:.5}30%{opacity:.9;scale:1.1}80%{opacity:.8;scale:1}100%{opacity:0;scale:1.3}}
+.reye{width:16cqw;height:7cqw;border-radius:50%;background:radial-gradient(ellipse,rgba(255,240,170,.8),rgba(255,200,60,.2) 60%,transparent 70%);animation:rsh 1.6s ease-out forwards}
+.rdrop1{width:2.6cqw;animation:rdp 1.4s ease-in forwards}@keyframes rdp{0%{opacity:0;translate:-50% -400%}40%{opacity:1;translate:-50% -50%}80%{opacity:1}100%{opacity:0;scale:.5}}
+.rfly{width:5cqw;image-rendering:pixelated;filter:drop-shadow(0 0 1cqw #ffd23f);animation:rfly 1.2s .3s ease-in-out both}
+@keyframes rfly{0%{left:var(--x);top:var(--y);opacity:0;scale:.6}15%{opacity:1;scale:1}100%{left:var(--tx);top:var(--ty);opacity:1;scale:1.2}}
+.rfly.back{animation-name:rfly}
+.rcage{animation:rsh 1.8s .5s ease-out both}.rcage img{width:6cqw;position:absolute;left:0;top:0;translate:-50% -50%}.rcage .cg{width:8cqw;filter:drop-shadow(0 0 1cqw #000)}
+.rmark img{width:7cqw;animation:rsh 1.4s .9s ease-out both}
+.rboom{width:18cqw;animation:rfl .7s 1.2s both}
 #tag{position:absolute;left:8.6cqw;bottom:1.1cqw;translate:-50% 0;z-index:6;background:linear-gradient(#f6d77a,#b8892c);color:#2a1a05;border:.2cqw solid #5a3d0c;border-radius:.8cqw;padding:.1cqw .9cqw;font-family:'Pixelify Sans',sans-serif;font-size:1.3cqw;box-shadow:0 .25cqw 0 #000;white-space:nowrap;max-width:14cqw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #tag:empty{display:none}
 #bName{position:absolute;left:1.4cqw;top:1.4cqw;font-size:1.6cqw}
@@ -1634,12 +1653,12 @@ function mesaImg(it){const n='mp_mesa_'+it;return MP_SPR.has(n)?n:IMG[it]}
 function myHands(p,gun){const c=p&&p.ch||'orelha',own=(gun?'mp_maos_arma_':'mp_maos_')+c;if(MP_SPR.has(own))return own;
  const o2=(gun?'mp_maos_arma_':'mp_maos_')+'orelha';return MP_SPR.has(o2)?o2:(gun?'mp_pata_arma':'mp_patas')}
 function mpRoom(g){const me=MP.net&&MP.net.selfId,sm=seatMap(g,me),cur=g.ps[g.turn],my=cur&&cur.id===me&&!g.over,mp=g.ps.find(p=>p.id===me);
- const e=g.ev,fresh=MP.animSeq!==g.seq;if(fresh){MP.animSeq=g.seq;MP.phase=e&&e.k==='shot'?0:2;clearTimeout(MP.at1);clearTimeout(MP.at2);
+ const e=g.ev,fresh=MP.animSeq!==g.seq;if(fresh&&e&&e.k==='item'){MP.itemT=Date.now();clearTimeout(MP.it1);MP.it1=setTimeout(()=>mpRender(),1900)}if(fresh){MP.animSeq=g.seq;MP.phase=e&&e.k==='shot'?0:2;clearTimeout(MP.at1);clearTimeout(MP.at2);
   if(MP.phase===0){MP.at1=setTimeout(()=>{MP.phase=1;fx(e.res==='L'&&!e.held);snd(e.res==='L'?'live':'blank');mpRender()},900);MP.at2=setTimeout(()=>{MP.phase=2;mpRender()},2300)}else if(e)snd('item')}
  if(g.rev&&g.rev.k==='round'&&MP.loadR!==g.round){MP.loadR=g.round;MP.loadT=Date.now();clearTimeout(MP.lt1);clearTimeout(MP.lt2);
   MP.lt1=setTimeout(()=>{snd('shuffle');mpRender()},1700);MP.lt2=setTimeout(()=>mpRender(),2900)}
  const lAge=Date.now()-(MP.loadT||0),loading=lAge<2900;
- const ph=MP.phase;const actId=(e&&e.k==='shot'&&ph<2)?e.a:(cur&&cur.id);const calm=!loading&&!(e&&e.k==='shot'&&ph<2);const sel=MP.sel!=null&&mp?mp.items[MP.sel]:null;
+ const ph=MP.phase;const actId=(e&&e.k==='shot'&&ph<2)?e.a:(cur&&cur.id);const calm=!loading&&!(e&&e.k==='shot'&&ph<2)&&!(e&&e.k==='item'&&Date.now()-(MP.itemT||0)<1500);const sel=MP.sel!=null&&mp?mp.items[MP.sel]:null;
  const poseOf=p=>{if(!p.alive&&!(e&&e.k==='shot'&&e.dead===p.id&&ph<2))return 'derrotado';
   if(e&&e.k==='shot'&&ph<2){if(e.a===p.id)return e.self?'si_mesmo':'mira';if(e.b===p.id&&ph===1&&e.dmg)return 'ferido'}
   if(e&&e.k==='item'&&ph<2&&(e.hit===p.id||e.boom===p.id))return 'ferido';return 'neutro'};
@@ -1672,11 +1691,25 @@ const myBanner=my&&Date.now()-(MP.myT||0)<1600;
  return `<div id="mroom" style="transform:${camT}"><img class="rbg" src="${A('mp_sala_frente')}" alt=""><img class="rfg" src="${A(e&&e.k==='shot'&&ph<2?'mp_mesa_fg_vazia':'mp_mesa_fg')}" alt="">${seatsHtml}${loading&&g.rev&&g.rev.k==='round'?`<div class="rload${lAge>1700?' go':''}">${(()=>{const a=[];for(let i=0;i<g.rev.a;i++)a.push('viva');for(let i=0;i<g.rev.b;i++)a.push('vazia');return a.map((t,i)=>`<img src="${A('ui_capsula_'+t)}" style="--i:${i}" alt="">`).join('')})()}</div><div class="rloadtxt">${esc(mt('m7',{a:g.rev.a,b:g.rev.b}))}</div>`:''}</div>
  <div class="rtop"><b>${esc(head)}</b>${g.over?'':`<span id="mpT"><img class="bic" src="${A('ui_relogio')}" alt=""><b>${MP.tl}s</b></span>`}<button class="btn" id="mpQuit"><img class="bic" src="${A('ui_sair')}" alt="">${esc(TR('Sair'))}</button></div>
  <div class="rmid"${loading?' style="display:none"':''}><div class="mshells">${shells}</div><div class="mlog">${lines.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>
- ${aimMe?`<div class="raim"></div><div class="raimt">${esc(mt('m19',{a:mpName(e.a)}))}</div>`:''}${my&&calm&&!sel&&!mp.collar?`<div class="rhint">${esc(TR('Clique em quem você quer atirar, ou use um item.'))}</div>`:''}${myBanner?`<div class="rturn">${esc(TR('SUA VEZ'))}</div>`:''}<div class="redge${my?' on':''}"></div>
+ ${aimMe?`<div class="raim"></div><div class="raimt">${esc(mt('m19',{a:mpName(e.a)}))}</div>`:''}${my&&calm&&!sel&&!mp.collar?`<div class="rhint">${esc(TR('Clique em quem você quer atirar, ou use um item.'))}</div>`:''}${(()=>{if(!(e&&e.k==='item'))return '';const age=Date.now()-(MP.itemT||0);if(age>1850)return '';
+  const P={front:[50,34],left:[16,44],right:[84,44],me:[50,80]};const a=P[sm[e.a]]||P.me,b=e.b?(P[sm[e.b]]||P.me):null;
+  const fx={osso:'+1',peito:'x2',olho:'',latido:'',pata:'+1',bigode_aco:'',coleira:'',livro:'',ilha:'',foguete:''}[e.it]||'';
+  let o=`<div class="rit u-${e.it}" style="--x:${a[0]}%;--y:${a[1]}%"><img src="${A(IMG[e.it])}" alt="">${fx?`<b>${fx}</b>`:''}</div>`;
+  if(e.it==='latido')o+=`<div class="rring" style="--x:${a[0]}%;--y:${a[1]}%"></div><div class="rring r2" style="--x:${a[0]}%;--y:${a[1]}%"></div>`;
+  if(e.it==='bigode_aco')o+=`<div class="rshield" style="--x:${a[0]}%;--y:${a[1]}%"><img src="${A('mp_icone_escudo')}" alt=""></div>`;
+  if(e.it==='olho')o+=`<div class="reye" style="--x:50%;--y:63%"></div>`;
+  if(e.it==='pata')o+=`<img class="rdrop1" src="${A('ui_capsula_viva')}" style="--x:50%;--y:63%" alt="">`;
+  if(b){const fly=e.it==='livro'||e.it==='ilha'?(e.x?IMG[e.x]:null):null;
+   if(e.it==='coleira'||e.it==='foguete')o+=`<img class="rfly" src="${A(IMG[e.it])}" style="--x:${a[0]}%;--y:${a[1]}%;--tx:${b[0]}%;--ty:${b[1]}%" alt="">`;
+   if(e.it==='livro'&&fly)o+=`<img class="rfly back" src="${A(fly)}" style="--x:${b[0]}%;--y:${b[1]}%;--tx:${a[0]}%;--ty:${a[1]}%" alt="">`;
+   if(e.it==='ilha'&&fly)o+=`<div class="rcage" style="--x:${b[0]}%;--y:${b[1]}%"><img src="${A(fly)}" alt=""><img class="cg" src="${A('mp_icone_quarentena')}" alt=""></div>`;
+   if(e.it==='coleira')o+=`<div class="rmark" style="--x:${b[0]}%;--y:${b[1]}%"><img src="${A('mp_icone_coleira')}" alt=""></div>`;}
+  if(e.it==='foguete'){const t=e.hit?P[sm[e.hit]]:e.boom?P[sm[e.boom]]:null;if(t)o+=`<img class="rboom" src="${A('mp_luz_tiro')}" style="--x:${t[0]}%;--y:${t[1]}%" alt="">`}
+  return `<div class="ritems-fx">${o}</div>`})()}${myBanner?`<div class="rturn">${esc(TR('SUA VEZ'))}</div>`:''}<div class="redge${my?' on':''}"></div>
  <div class="rme${my?' turn':''}${mp&&!mp.alive?' dead':''}">
   ${myShot?`<img class="rgun${selfShot?' self':''}" src="${A(myHands(mp,1))}" style="transform:translateX(-50%) rotate(${rot}deg)" alt="">`:`<img class="rpaws" src="${A(myHands(mp,0))}" alt="">`}
   ${mp?`<div class="rmine"><div class="rmname">${esc(mp.name)} ${chargeBox(mp)} ${st(mp)}</div></div><div class="rbar">${Array.from({length:8},(_,k)=>{const it=mp.items[k];if(it)return `<button class="rslot${MP.sel===k?' sel':''}" data-own="1" data-it="${k}" ${my?'':'disabled'} title="${esc(TR(ITEMS[it].n))}"><img src="${A(IMG[it])}" alt=""><i>${k+1}</i></button>`;const q=mp.q[k-mp.items.length];if(q)return `<div class="rslot lk"><img src="${A(IMG[q.it])}" alt=""><img class="qic" src="${A('mp_icone_quarentena')}" alt=""><b>${q.r}</b></div>`;return '<div class="rslot empty"></div>'}).join('')}</div>
-  ${my&&canT(mp)&&!sel?`<button class="btn red rself" data-tg="${esc(me)}">${esc(TR('Atirar em mim'))}</button>`:''}`:''}
+  ${my&&calm&&canT(mp)&&!sel?`<button class="btn red rself" data-tg="${esc(me)}">${esc(TR('Atirar em mim'))}</button>`:''}`:''}
  </div>
  ${sel&&MP_TARGET.includes(sel)?(()=>{const foes=others.filter(p=>p.alive&&(g.mode!=='2v2'||p.team!==mp.team));const pickItem=sel==='livro'||sel==='ilha';
    return `<div class="rpop"><div class="rpopbox"><div class="rpoph"><img src="${A(IMG[sel])}" alt=""><span><b>${esc(TR(ITEMS[sel].n))}</b><small>${esc(TR(ITEMS[sel].d))}</small></span></div>
