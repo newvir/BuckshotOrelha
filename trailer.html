@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trailer: Cachorro Orelha</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala escura de cinema do jogo
+   IDEA: a mesa de julgamento sob a lâmpada, o vídeo é a tela
+   PICTURE: o próprio trailer, grande, no centro
+   COLOUR and TYPE: preto, amarelo de lâmpada, vermelho; Pixelify Sans + VT323
+   LAYOUT: título curto, vídeo, ações */
+:root{color-scheme:dark;--bg:#07080a;--ink:#efe6c8;--lamp:#f2c94c;--blood:#d1322b;--dim:#9a937c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(242,201,76,.12),transparent 70%),var(--bg);color:var(--ink);font:18px/1.5 'VT323',monospace;display:flex;flex-direction:column;align-items:center;padding:clamp(16px,3vw,40px) max(4vw,12px);gap:18px}
+h1{font-family:'Pixelify Sans',sans-serif;font-size:clamp(26px,4.5vw,48px);line-height:1.05;margin:0;text-align:center;text-wrap:balance}
+h1 span{color:var(--blood)}
+.frame{width:min(1280px,100%);background:#000;border:3px solid #2c2a22;box-shadow:0 0 0 2px #000,0 20px 60px rgba(0,0,0,.7),0 0 80px rgba(242,201,76,.08)}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+a.btn{font-family:'Pixelify Sans',sans-serif;font-size:20px;text-decoration:none;padding:12px 22px;min-height:44px;border:3px solid var(--lamp);color:var(--ink);background:#1b1a14;box-shadow:0 4px 0 #000}
+a.btn:hover,a.btn:focus-visible{background:var(--lamp);color:#111;outline:none}
+a.btn.red{background:var(--blood);border-color:#ff8a7a;color:#fff}
+a.btn.red:hover,a.btn.red:focus-visible{background:#ff4a40}
+p{margin:0;color:var(--dim);text-align:center;max-width:60ch}
+footer{color:var(--dim);font-size:16px}
+</style>
+</head>
+<body>
+<h1>Cachorro Orelha: <span>O Último Latido</span></h1>
+<div class="frame">
+  <video id="v" src="assets/trailer.mp4" controls playsinline preload="metadata" poster="assets/cena_titulo.webp"></video>
+</div>
+<p>Trailer oficial em 1080p. Use o botão de tela cheia do vídeo para assistir na qualidade máxima.</p>
+<div class="row">
+  <a class="btn red" href="index.html">Jogar agora</a>
+</div>
+<footer>Criado por Kirk</footer>
+</body>
+</html>

@@ -32,6 +32,7 @@ body{display:grid;place-items:center;font-family:'VT323',monospace}
 @keyframes sh{20%{transform:translate(-1.2%,.6%)}40%{transform:translate(1%,-.8%)}60%{transform:translate(-.6%,.4%)}80%{transform:translate(.4%,0)}}
 button{font-family:'Pixelify Sans',sans-serif;cursor:pointer}
 .btn{background:#1b1a14;color:var(--ink);border:.25cqw solid var(--lamp);font-size:1.7cqw;padding:.8cqw 1.6cqw;min-height:44px;box-shadow:0 .35cqw 0 #000}
+.btn{font-family:"Pixelify Sans",sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn:hover,.btn:focus-visible{background:var(--lamp);color:#111;outline:none}
 .btn.red{border-color:var(--blood)}.btn.red:hover,.btn.red:focus-visible{background:var(--blood);color:#fff}
 .btn:disabled{opacity:.35;cursor:default;background:#1b1a14;color:var(--ink)}
@@ -251,6 +252,7 @@ button{font-family:'Pixelify Sans',sans-serif;cursor:pointer}
     <div class="row">
       <button class="btn" id="bNew">Novo jogo</button>
       <button class="btn" id="bCont">Continuar</button>
+      <a class="btn" id="bTrailer" href="trailer.html">Trailer</a>
     </div>
     <div id="credit">Criado por Kirk</div>
     <button class="btn" id="fs">Tela cheia</button>
