@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cachorro Orelha: O Último Latido</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sombrio, absurdo, tragédia quieta por baixo
+   IDEA: uma mesa de julgamento sob uma lâmpada amarela
+   PICTURE: as artes pixeladas do Kirk, a mesa é o jogo
+   COLOUR and TYPE: preto, amarelo de lâmpada, vermelho sangue; VT323 + Pixelify Sans
+   LAYOUT: palco 16:9 que se ajusta à tela, HUD nas bordas */
+:root{color-scheme:dark;--bg:#07080a;--ink:#efe6c8;--lamp:#f2c94c;--blood:#d1322b;--dim:#8a8470;--panel:rgba(10,10,8,.86)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);overflow:hidden}
+body{display:grid;place-items:center;font-family:'VT323',monospace}
+#stage{position:relative;width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;overflow:hidden;background:#000;container-type:inline-size;user-select:none;-webkit-user-select:none;image-rendering:pixelated}
+#stage img{image-rendering:pixelated;-webkit-user-drag:none;pointer-events:none}
+.layer{position:absolute;inset:0}
+#bg{width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+#vign{background:radial-gradient(ellipse at 50% 35%,transparent 40%,rgba(0,0,0,.75) 100%);pointer-events:none}
+#enemy{position:absolute;left:50%;bottom:44%;height:50%;transform:translateX(-50%);transition:opacity .4s,filter .2s}
+#enemy.hit{filter:brightness(2) saturate(.3)}
+#flash{background:#fff;opacity:0;pointer-events:none}
+#flash.red{background:var(--blood)}
+#flash.on{animation:fl .35s ease-out}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+#stage.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translate(-1.2%,.6%)}40%{transform:translate(1%,-.8%)}60%{transform:translate(-.6%,.4%)}80%{transform:translate(.4%,0)}}
+button{font-family:'Pixelify Sans',sans-serif;cursor:pointer}
+.btn{background:#1b1a14;color:var(--ink);border:.25cqw solid var(--lamp);font-size:1.7cqw;padding:.8cqw 1.6cqw;min-height:44px;box-shadow:0 .35cqw 0 #000}
+.btn:hover,.btn:focus-visible{background:var(--lamp);color:#111;outline:none}
+.btn.red{border-color:var(--blood)}.btn.red:hover,.btn.red:focus-visible{background:var(--blood);color:#fff}
+.btn:disabled{opacity:.35;cursor:default;background:#1b1a14;color:var(--ink)}
+/* HUD */
+#hud{display:none}
+#hud.on{display:block}
+.nameplate{position:absolute;top:2cqw;left:2cqw;background:var(--panel);border-left:.4cqw solid var(--blood);padding:.6cqw 1.2cqw}
+.nameplate b{font-family:'Pixelify Sans';font-size:2cqw;display:block}
+.hp{display:flex;gap:.3cqw;margin-top:.3cqw}.hp img{width:2.6cqw;height:auto}
+#eItems{position:absolute;top:2cqw;right:2cqw;display:flex;gap:.6cqw;flex-wrap:wrap;max-width:30cqw;justify-content:flex-end}
+.slot{width:5.2cqw;height:5.2cqw;background:var(--panel);border:.2cqw solid #3a372c;display:grid;place-items:center;position:relative;padding:0}
+.slot img{width:85%;height:85%;object-fit:contain}
+.slot.stolen{border-color:var(--blood)}
+.slot.sel{border-color:var(--lamp);transform:translateY(-.5cqw)}
+#pItems{position:absolute;left:21cqw;bottom:2cqw;display:flex;gap:.6cqw;flex-wrap:wrap;max-width:40cqw}
+#pItems .slot{width:6cqw;height:6cqw}
+#orelha{position:absolute;left:0;bottom:0;height:36%;transition:filter .2s}
+#pPlate{position:absolute;left:21cqw;bottom:9.5cqw;background:var(--panel);padding:.5cqw 1cqw;border-left:.4cqw solid var(--lamp)}
+#pPlate b{font-family:'Pixelify Sans';font-size:1.6cqw}
+#actions{position:absolute;right:2cqw;bottom:2cqw;display:flex;flex-direction:column;gap:1cqw;align-items:stretch}
+#center{position:absolute;left:50%;top:54%;transform:translateX(-50%);text-align:center;width:44cqw}
+#gun{width:17cqw;filter:drop-shadow(0 .6cqw 0 rgba(0,0,0,.6));transition:transform .25s}
+#gun.toE{transform:rotate(-90deg)}#gun.toP{transform:rotate(90deg) scaleX(-1)}
+#shells{display:flex;gap:.4cqw;justify-content:center;min-height:4cqw;margin-top:.4cqw}
+#shells img{height:3.6cqw;width:auto}
+#shells .unk{width:1.6cqw;height:3.2cqw;background:#111;border:.2cqw solid var(--lamp);border-radius:.4cqw}
+#readout{background:var(--panel);border:.2cqw solid #3a372c;padding:.6cqw 1cqw;margin-top:.4cqw}
+#msg{font-size:2cqw;color:var(--lamp);text-shadow:0 .2cqw 0 #000;min-height:2.4cqw;margin-top:.4cqw}
+#info{font-size:1.5cqw;color:var(--dim)}
+#bubble{position:absolute;left:50%;top:3cqw;transform:translateX(-50%);max-width:40cqw;background:#efe6c8;color:#15130e;font-size:1.9cqw;padding:.8cqw 1.4cqw;border:.25cqw solid #000;opacity:0;transition:opacity .25s;text-align:center;pointer-events:none}
+#bubble.on{opacity:1}
+#thought{position:absolute;left:2cqw;bottom:38%;max-width:34cqw;font-size:1.8cqw;font-style:italic;color:var(--ink);text-shadow:0 .2cqw 0 #000;opacity:0;transition:opacity .3s;pointer-events:none}
+#thought.on{opacity:1}#thought.voice{color:#ff5a4f}
+#tip{position:absolute;left:21cqw;bottom:15cqw;max-width:40cqw;background:var(--panel);border:.2cqw solid var(--lamp);padding:.6cqw 1cqw;font-size:1.6cqw;display:none}
+#tip.on{display:block}
+/* dialog */
+#dlg{position:absolute;left:3cqw;right:3cqw;bottom:2.5cqw;min-height:15cqw;background:var(--panel);border:.3cqw solid var(--lamp);display:none;padding:1.4cqw 2cqw 1.4cqw 15cqw;cursor:pointer}
+#dlg.on{display:block}
+#dlg.noface{padding-left:2cqw}
+#face{position:absolute;left:1cqw;bottom:0;height:19cqw;max-width:13cqw;object-fit:contain;object-position:bottom}
+#who{font-family:'Pixelify Sans';font-size:1.9cqw;color:var(--lamp);margin-bottom:.4cqw}
+#txt{font-size:2.3cqw;line-height:1.2}
+#txt.think{font-style:italic;color:#d8d0b4}
+#more{position:absolute;right:1.4cqw;bottom:.8cqw;font-size:1.6cqw;color:var(--dim);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#choices{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:none;flex-direction:column;gap:1.2cqw;min-width:34cqw}
+#choices.on{display:flex}
+#csprite{position:absolute;left:50%;bottom:44%;height:50%;transform:translateX(-50%);display:none}
+/* title */
+#title{display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5cqw;gap:1.2cqw}
+#title.on{display:flex}
+#logo{width:46cqw;position:absolute;top:2cqw;left:50%;transform:translateX(-50%);mix-blend-mode:screen}
+#title .row{display:flex;gap:1.2cqw;flex-wrap:wrap;justify-content:center}
+#credit{position:absolute;bottom:1cqw;right:2cqw;font-size:1.5cqw;color:var(--dim)}
+#almaw{display:flex;align-items:center;gap:.5cqw;margin-top:.4cqw;font-size:1.3cqw;color:#7dff8a}
+#alma{display:flex;gap:.25cqw}#alma i{width:1.5cqw;height:.9cqw;background:#142014;border:.12cqw solid #2c3a2c}#alma i.on{background:#d1322b;border-color:#ff7a6e;box-shadow:0 0 .6cqw #d1322b}#alma i.half{background:linear-gradient(90deg,#d1322b 50%,#142014 50%)}
+#center-text small{white-space:pre-line;line-height:1.35}
+#eItems .slot{cursor:pointer}
+#rot{position:fixed;inset:0;z-index:50;background:#07080a;color:var(--ink);display:none;place-items:center;text-align:center;font-family:'Pixelify Sans';font-size:22px;padding:24px}
+#rot span{display:block;font-size:56px;margin-bottom:12px}
+@media (orientation:portrait) and (max-width:900px){#rot.show{display:grid}}
+#fs{position:absolute;top:1.5cqw;right:1.5cqw;font-size:1.4cqw;padding:.5cqw 1cqw;min-height:0;z-index:8}
+#mute{position:absolute;top:1.5cqw;right:1.5cqw;z-index:9;font-size:1.6cqw;padding:.4cqw 1cqw;min-height:0}
+#mute.off{opacity:.45;text-decoration:line-through}
+#title #fs{right:7cqw}
+#black{background:#000;opacity:0;pointer-events:none;transition:opacity .8s}
+#black.on{opacity:1}
+#center-text{position:absolute;inset:0;display:none;place-items:center;text-align:center;font-family:'Pixelify Sans';font-size:4cqw;color:var(--ink);padding:5cqw;background:rgba(0,0,0,.7)}
+#center-text.on{display:grid}
+#center-text small{display:block;font-family:'VT323';font-size:2.2cqw;color:var(--dim);margin-top:1cqw}
+
+/* animações */
+@keyframes breathe{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.018,1.03)}}
+@keyframes breatheO{0%,100%{transform:scale(1)}50%{transform:scale(1.015,1.03)}}
+#enemy{animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+#enemy.enter{animation:enter .7s cubic-bezier(.2,.8,.3,1),breathe 3.2s ease-in-out .7s infinite}
+@keyframes enter{from{transform:translate(-50%,40%);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+#enemy.sink{animation:sink 1.2s ease-in forwards}
+@keyframes sink{to{transform:translate(-50%,25%) scale(.95);opacity:0;filter:grayscale(1) brightness(.5)}}
+#orelha{animation:breatheO 2.8s ease-in-out infinite;transform-origin:0 100%}
+#csprite{animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+#bg.kb{animation:kb 16s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translate(-1%,-1%)}}
+#gun.recoil{animation:recoil .3s ease-out}
+@keyframes recoil{30%{translate:0 -1.2cqw}}
+#gun.spin{animation:spin .8s ease-in-out}
+@keyframes spin{to{rotate:720deg}}
+#shells.jig>*{animation:jig .12s linear infinite alternate}
+@keyframes jig{from{transform:translateY(-.3cqw) rotate(-8deg)}to{transform:translateY(.3cqw) rotate(8deg)}}
+.fly{position:absolute;pointer-events:none;z-index:5}
+.shellfly{height:3.6cqw;animation:shellfly .9s ease-in forwards}
+@keyframes shellfly{0%{transform:translate(0,0) rotate(0)}40%{transform:translate(6cqw,-5cqw) rotate(200deg)}100%{transform:translate(11cqw,8cqw) rotate(520deg);opacity:0}}
+.dmg{font-family:'Pixelify Sans';font-size:5cqw;color:var(--blood);text-shadow:0 .3cqw 0 #000;animation:dmg 1.1s ease-out forwards}
+.dmg.heal{color:#8be37a}
+@keyframes dmg{0%{transform:translateY(0) scale(.6);opacity:0}20%{transform:translateY(-1cqw) scale(1.2);opacity:1}100%{transform:translateY(-6cqw) scale(1);opacity:0}}
+.itemfly{width:6cqw;animation:itemfly 1s ease-out forwards}
+@keyframes itemfly{0%{transform:scale(1);opacity:1}40%{transform:scale(2.2) rotate(-8deg);opacity:1}100%{transform:scale(2.8);opacity:0}}
+.slot{transition:transform .15s}
+.slot.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+#bubble.on{animation:bub .25s}
+@keyframes bub{from{transform:scale(.7)}to{transform:scale(1)}}
+#dlg.on{animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(2cqw);opacity:0}}
+#face{animation:breatheO 3s ease-in-out infinite;transform-origin:50% 100%}
+#flicker{background:#000;opacity:0;pointer-events:none;animation:flick 7s steps(1) infinite}
+@keyframes flick{0%,91%,95%,100%{opacity:0}92%{opacity:.35}93%{opacity:.08}94%{opacity:.3}}
+#rain{pointer-events:none;opacity:0;transition:opacity .6s;background:repeating-linear-gradient(105deg,transparent 0 1.4cqw,rgba(200,220,255,.18) 1.4cqw 1.5cqw);background-size:300% 300%;animation:rain .5s linear infinite}
+#rain.on{opacity:1}
+@keyframes rain{from{background-position:0 0}to{background-position:-6cqw 18cqw}}
+.hp img.lost{animation:lost .6s}
+@keyframes lost{0%{transform:scale(1.6) rotate(-20deg);filter:brightness(3)}100%{transform:none}}
+
+/* ===== mesa estilo Buckshot ===== */
+#bg.dim{filter:brightness(.32) saturate(.7) blur(1.5px)}
+#cone{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;background:radial-gradient(ellipse 38% 60% at 50% 62%,rgba(255,236,170,.16),transparent 70%);}
+#lampw{position:absolute;left:50%;top:0;translate:-50% 0;width:1px;height:1cqw;background:#111;pointer-events:none}
+#lamp{position:absolute;left:50%;top:.6cqw;translate:-50% 0;width:10cqw;height:3.4cqw;background:linear-gradient(#2a2a24,#0c0c0a);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);pointer-events:none}
+#lamp::after{content:'';position:absolute;left:35%;right:35%;bottom:0;height:.8cqw;background:#fff6c8;box-shadow:0 0 3cqw 1cqw #ffe9a0}
+#rim{position:absolute;left:-6%;right:-6%;bottom:-3%;height:55%;background:linear-gradient(#4a2e1a,#1c110a);clip-path:polygon(13.5% 0,86.5% 0,100% 100%,0 100%);pointer-events:none}
+#table{position:absolute;left:-4%;right:-4%;bottom:-3%;height:53%;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);pointer-events:none;
+ background:radial-gradient(ellipse 45% 70% at 50% 30%,#56634f 0%,#2f3a2c 40%,#141a13 75%,#070907 100%)}
+#table::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 4px);opacity:.6}
+#enemy{bottom:45%;height:50%;z-index:0;clip-path:inset(0 0 9% 0)}
+#enemy.shooting{z-index:3;animation:none;transform:translate(-50%,-1%) scale(1.03);transition:transform .25s ease-out}
+#bubble{left:auto;right:3cqw;top:11cqw;transform:none;max-width:30cqw}
+#center{position:absolute;inset:0;left:0;top:0;transform:none;width:auto;pointer-events:none}
+#gun{position:absolute;left:50%;bottom:8%;width:25cqw;translate:-50% 0;filter:drop-shadow(0 1cqw .4cqw rgba(0,0,0,.8))}
+#gun.toE{transform:rotate(-14deg) translateY(-3cqw) scale(1.05)}#gun.toP{transform:rotate(14deg) translateY(1cqw) scale(1.12)}
+#gun.held{opacity:0;transition:opacity .2s}
+@keyframes recoil{30%{scale:1.1}}
+#shells{position:absolute;left:50%;bottom:37%;translate:-50% 0;margin:0}
+#shells img{height:4.4cqw}
+#readout{position:absolute;left:50%;bottom:27%;translate:-50% 0;background:none;border:0;padding:0;width:50cqw;text-align:center}
+#msg{font-size:2.6cqw;font-family:'Pixelify Sans';color:#fff3c4;text-shadow:0 .25cqw 0 #000,0 0 1.5cqw rgba(0,0,0,.9)}
+#info{font-size:1.6cqw;color:#c9c2a4;text-shadow:0 .2cqw 0 #000}
+.nameplate,#pPlate{background:#040704;border:.3cqw solid #2c3a2c;box-shadow:inset 0 0 1.2cqw rgba(90,255,120,.18);color:#7dff8a;border-left-width:.3cqw;border-radius:.4cqw}
+.nameplate{top:2cqw;left:2cqw}.nameplate b,#pPlate b{color:#7dff8a;font-family:'VT323';font-size:2.2cqw;letter-spacing:.1cqw}
+#pPlate{top:9.4cqw;left:2cqw;bottom:auto;padding:.6cqw 1.2cqw}
+.hp img{filter:drop-shadow(0 0 .4cqw rgba(125,255,138,.6))}
+#orelha{left:1.6cqw;bottom:1.6cqw;height:auto;width:15cqw;aspect-ratio:1;object-fit:contain;object-position:50% 100%;padding:.5cqw .5cqw 0;background:radial-gradient(#1d261d,#050705);border:.45cqw solid #1f1f1a;border-radius:1.2cqw;box-shadow:0 0 0 .2cqw #000,inset 0 0 2cqw #000;animation:none;z-index:2}
+#thought{bottom:19cqw;left:2cqw;max-width:36cqw;background:rgba(0,0,0,.6);padding:.5cqw .9cqw}
+#pItems{left:18.5cqw;bottom:2cqw;display:grid;grid-template-columns:repeat(3,6.4cqw);gap:.7cqw;max-width:none}
+#pItems .slot{width:6.4cqw;height:6.4cqw}
+.slot{background:linear-gradient(#3a2616,#1d120a);border:.25cqw solid #6b4a2a;box-shadow:0 .4cqw 0 #000;border-radius:.3cqw}
+.slot.stolen{border-color:#c0392b;box-shadow:0 .4cqw 0 #000,0 0 1cqw rgba(209,50,43,.5)}
+.slot.sel{border-color:#f2c94c;box-shadow:0 0 1.4cqw #f2c94c}
+#eItems{top:auto;right:16%;bottom:37%;max-width:22cqw;gap:.5cqw}
+#eItems .slot{width:4.4cqw;height:4.4cqw}
+#tip{left:18.5cqw;bottom:17cqw;font-size:1.8cqw;z-index:6}
+#actions{right:2.5cqw;bottom:2.5cqw;gap:1.2cqw;z-index:3}
+#actions .btn{font-size:2.5cqw;padding:1.3cqw 2.6cqw;border-width:.35cqw;letter-spacing:.05cqw}
+#shootE{background:#d1322b;color:#fff;border-color:#ff8a7a}
+#shootP{background:#f2c94c;color:#120f08;border-color:#fff1b8}
+#shootE:hover,#shootE:focus-visible{background:#ff4a40;color:#fff}#shootP:hover,#shootP:focus-visible{background:#ffe07a;color:#000}
+#actions.wait .btn{display:none}
+#actions .waitlbl{display:none;font-family:'Pixelify Sans';font-size:2.2cqw;color:#c9c2a4;background:rgba(0,0,0,.6);padding:1cqw 1.6cqw}
+#actions.wait .waitlbl{display:block}
+#actions:not(.wait) .btn{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 .35cqw 0 #000,0 0 2cqw currentColor}}
+#bubble{top:2.5cqw;z-index:4}
+
+/* título: luz saindo da auréola do logo */
+#bulbhide{position:absolute;left:50%;top:17.6cqw;width:20cqw;height:9cqw;translate:-50% -50%;background:radial-gradient(ellipse closest-side,rgba(10,12,7,.97) 35%,rgba(10,12,7,.75) 60%,transparent);pointer-events:none}
+#beam{position:absolute;left:50%;top:4.6cqw;width:48cqw;height:38cqw;translate:-50% 0;clip-path:polygon(40.5% 0,59.5% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,238,160,.42),rgba(255,236,150,.14) 40%,rgba(255,236,150,.05) 85%,transparent);mix-blend-mode:screen;filter:blur(.5cqw);pointer-events:none;animation:beam 5s ease-in-out infinite}
+#haloglow{position:absolute;left:50%;top:4.95cqw;width:15cqw;height:5cqw;translate:-50% -50%;background:radial-gradient(ellipse closest-side,rgba(255,244,190,.75),rgba(255,230,140,.25) 55%,transparent);mix-blend-mode:screen;pointer-events:none;animation:beam 5s ease-in-out infinite}
+@keyframes beam{0%,100%{opacity:1}46%{opacity:.82}48%{opacity:.55}50%{opacity:.9}}
+#logo{z-index:1}
+@media (prefers-reduced-motion:reduce){#beam,#haloglow{animation:none}}
+@media (prefers-reduced-motion:reduce){#enemy,#orelha,#csprite,#face,#bg.kb,#flicker,#rain{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#stage.shake{animation:none}#flash.on{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div id="rot" class="show"><div><span>↻</span>Gire o celular para jogar deitado.<br><button class="btn" id="rotok" style="margin-top:18px;font-size:16px">Jogar assim mesmo</button></div></div>
+<div id="stage">
+  <img id="bg" class="layer kb" alt="">
+  <img id="enemy" alt="">
+  <img id="csprite" alt="">
+  <div id="vign" class="layer"></div>
+  <div id="rain" class="layer"></div>
+  <div id="flicker" class="layer"></div>
+  <div id="hud" class="layer">
+    <div id="cone"></div><div id="rim"></div><div id="table"></div>
+    <div class="nameplate"><b id="eName">—</b><div class="hp" id="eHp"></div></div>
+    <div id="eItems"></div>
+    <div id="bubble"></div>
+    <div id="center">
+      <img id="gun" src="assets/ui_revolver.webp" alt="">
+      <div id="shells"></div>
+      <div id="readout"><div id="msg"></div>
+      <div id="info"></div></div>
+    </div>
+    <img id="orelha" alt="">
+    <div id="thought"></div>
+    <div id="pPlate"><b>Orelha</b><div class="hp" id="pHp"></div><div id="almaw"><small>alma</small><div id="alma"></div></div></div>
+    <div id="pItems"></div>
+    <div id="tip"></div>
+    <div id="actions">
+      <button class="btn red" id="shootE">Atirar no réu</button>
+      <button class="btn" id="shootP">Atirar em mim</button>
+      <div class="waitlbl">Vez do réu…</div>
+    </div>
+  </div>
+  <div id="title" class="layer">
+    <div id="bulbhide"></div><div id="beam"></div>
+    <img id="logo" src="assets/ui_logo.webp" alt="Cachorro Orelha: O Último Latido">
+    <div id="haloglow" style="z-index:2"></div>
+    <div class="row">
+      <button class="btn" id="bNew">Novo jogo</button>
+      <button class="btn" id="bCont">Continuar</button>
+    </div>
+    <div id="credit">Criado por Kirk</div>
+    <button class="btn" id="fs">Tela cheia</button>
+  </div>
+  <button class="btn" id="mute" aria-label="Som">♪</button>
+  <div id="flash" class="layer"></div>
+  <div id="black" class="layer"></div>
+  <div id="dlg"><img id="face" alt=""><div id="who"></div><div id="txt"></div><div id="more">▼</div></div>
+  <div id="choices"></div>
+  <div id="center-text"></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const A=n=>'assets/'+n+'.webp';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const stage=$('stage');
+
+/* ---------- som ---------- */
+/* ---------- áudio por arquivo (assets/audio) ---------- */
+const AU='assets/audio/';
+const SFX={live:'sfx_tiro',blank:'sfx_vazia',item:'sfx_item',shuffle:'sfx_embaralhar',heal:'sfx_cura',win:'sfx_vitoria',lose:'sfx_derrota',click:'sfx_clique'};
+const sfxEl={};Object.entries(SFX).forEach(([k,n])=>{const a=new Audio();a.preload='auto';a.src=AU+n+'.mp3';a.onerror=()=>{a.dead=1};sfxEl[k]=a});
+let muted=false;try{muted=localStorage.getItem('orelha_mute')==='1'}catch(e){}
+const music=new Audio();music.loop=true;music.volume=.25;let musKey='';
+music.onerror=()=>{musKey=''};
+function playMusic(k){if(k===musKey)return;musKey=k;music.src=AU+'musica_'+k+'.mp3';if(!muted)music.play().catch(()=>{})}
+document.addEventListener('pointerdown',()=>{if(musKey&&music.paused&&!muted)music.play().catch(()=>{})},{capture:true});
+document.addEventListener('keydown',()=>{if(musKey&&music.paused&&!muted)music.play().catch(()=>{})},{capture:true});
+function sfxFile(k){const a=sfxEl[k];if(!a||a.dead||a.readyState<2||muted)return false;try{const c=a.cloneNode();c.volume=.8;c.play().catch(()=>{});return true}catch(e){return false}}
+let ac=null;
+function snd(kind){if(muted)return;if(sfxFile(kind))return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+ if(kind==='live'){const b=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=.7;s.connect(g).connect(ac.destination);s.start()}
+ else{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(kind==='blank'?180:kind==='item'?520:260,t);o.frequency.exponentialRampToValueAtTime(kind==='item'?900:60,t+.08);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)}}catch(e){}}
+
+/* ---------- itens ---------- */
+const ITEMS={
+ olho:{n:'Olho da Deusa',d:'Mostra se a próxima cápsula é viva ou vazia.'},
+ coleira:{n:'Coleira da Raiva',d:'Na próxima vez dele, o réu é obrigado a atirar em si mesmo.'},
+ osso:{n:'Osso Sagrado',d:'Recupera 1 vida.'},
+ latido:{n:'Latido do Juízo',d:'Inverte a próxima cápsula: viva vira vazia e vazia vira viva.'},
+ pata:{n:'Pata da Vingança',d:'Coloca mais 1 cápsula viva no tambor.'},
+ pente:{n:'Pente de Bigode Sagrado',d:'Mostra as 2 próximas cápsulas.',x:1},
+ bigode_aco:{n:'Bigode de Aço',d:'O próximo tiro que te acertar não tira vida.',x:1},
+ livro:{n:'Livro Vermelho Mini',d:'O réu não pode usar itens no próximo turno dele.',x:1},
+ peito:{n:'Peito Estufado de Bronze',d:'Seu próximo tiro tira 2 vidas.',x:1},
+ buraco:{n:'Buraco Misterioso',d:'Passa a vez sem atirar.',x:1},
+ ilha:{n:'Ilha Particular',d:'Rouba um item do réu.',x:1},
+ foguete:{n:'Foguete de Brinquedo',d:'50%: tira 2 vidas do réu. 50%: explode em você (1 vida).',x:1},
+ nariz:{n:'Nariz de Ouro',d:'Revela uma cápsula aleatória do tambor.',x:1},
+ tunel:{n:'Túnel Infinito',d:'Descarta a próxima cápsula sem atirar.',x:1},
+ coroa:{n:'Coroa dos Réus',d:'Usa o efeito de um item roubado aleatório.',x:1}
+};
+const BASE=['olho','coleira','osso','latido','pata'];
+const IMG={olho:'item_olho',coleira:'item_coleira',osso:'item_osso',latido:'item_latido',pata:'item_pata',pente:'item_pente',bigode_aco:'item_bigode_aco',livro:'item_livro',peito:'item_peito',buraco:'item_buraco',ilha:'item_ilha',foguete:'item_foguete',nariz:'item_nariz',tunel:'item_tunel',coroa:'item_coroa'};
+
+/* ---------- réus ---------- */
+const BOSSES=[
+ {id:'adolfao',n:'Adolfão Bigode',hp:3,x:'pente',pool:['pente','osso','olho'],thr:.5,
+  intro:['Um cachorro? Na minha mesa? As patas estão SUJAS.','Isto é intolerável. Endireite essa orelha antes de sentar.'],
+  self:'Viu? Ordem. Disciplina. A cápsula me obedece.',hit:'Perfeitamente alinhado.',hurt:'MEU BIGODE! Alguém mediu esse ângulo?!',item:'Penteando... penteando... perfeito.',
+  dead:'Isto... não estava no planejamento...',after:'Até as cinzas dele são organizadas. Que homem triste.',voice:'Endireita essa orelha.'},
+ {id:'stalino',n:'Stalino Bigode de Aço',hp:4,x:'bigode_aco',pool:['bigode_aco','olho','osso','olho'],thr:.4,
+  intro:['Quem te mandou? Foi o Adolfão? Fala.','Eu tenho uma lista. Você agora está nela.'],
+  self:'Até a arma conspira. Mas não contra mim.',hit:'Ninguém vai lembrar de você. Eu cuido disso.',hurt:'Traição! Quem carregou isso?! Fuzilem o carregador!',item:'O aço não trai. Diferente das pessoas.',
+  dead:'Eu sabia... eu sempre soube... que seria um cachorro.',after:'Ele viveu com medo de todo mundo. No fim tava certo sobre um.',voice:'Todo mundo está na lista. Até ela.'},
+ {id:'maozinha',n:'Maozinha do Livro Vermelho',hp:4,x:'livro',pool:['livro','livro','osso','latido'],thr:.5,
+  intro:['Sente-se, camarada cachorro.','O livro diz que todos são iguais. Alguns são só um pouco mais iguais que você.'],
+  self:'Página 12: o líder nunca erra.',hit:'Página 47: o sacrifício do povo é necessário.',hurt:'Isso não estava no livro! ...Vou reescrever o livro.',item:'Leia comigo. Em voz alta.',confisca:'Página 3: o que é seu é do povo. O povo sou eu.',
+  dead:'Me lembrem... com um pôster... bem grande...',after:'Mil cartazes com a cara dele. Nenhum com a cara de quem passou fome.',voice:'Seus itens são do povo.'},
+ {id:'benito',n:'Benito do Peito Estufado',hp:3,x:'peito',pool:['peito','peito','olho','osso'],thr:.40,
+  intro:['POVO! Contemplem!','O grande Benito contra... um vira-lata! A história será escrita HOJE!'],
+  self:'Aplaudam! A coragem tem nome!',hit:'Que cena! Que estética! Que queixo!',hurt:'O peito... está... murchando...',item:'Estufem comigo!',speech:['Olhem meu perfil!','Silêncio! O queixo vai falar!','Isto será uma estátua!'],
+  dead:'Ninguém... está aplaudindo...',after:'Ele queria plateia. Tinha papelão.',voice:'Faz pose. Eles estão olhando.'},
+ {id:'saddam',n:'Saddam do Bigode e dos Buracos',hp:4,x:'buraco',pool:['buraco','osso','olho','pata'],thr:.5,
+  intro:['Bem-vindo ao meu palácio. Tudo ouro.','Até a privada. Não toque na privada.'],
+  self:'O grande líder é abençoado. Veja o ouro brilhar.',hit:'Pode chorar. Ninguém vai ouvir daqui.',hurt:'Ok. Ok. Hora do buraco.',item:'Não tô aqui.',
+  dead:'Sempre... acabam me achando...',after:'Um palácio inteiro de ouro e ele morre num buraco.',voice:'Se esconde. Ninguém precisa te ver.'},
+ {id:'jeffrey',n:'Jeffrey das Ilhas',hp:5,x:'ilha',pool:['ilha','ilha','olho','osso','latido'],thr:.40,
+  intro:['Que cachorrinho bonito. Senta.','Eu tenho amigos muito importantes. Eles adorariam conhecer você.'],
+  self:'Viu? Comigo nunca acontece nada. Nunca.',hit:'Ninguém acredita num cachorro.',hurt:'Eu tenho advogados! Muitos!',item:'Isso aqui agora é meu. Tudo vira meu.',deal:'Vamos fazer um trato. Ninguém precisa saber.',
+  dead:'Isso nunca... ia acontecer... eu conhecia todo mundo...',after:'Conhecia todo mundo. Agora ninguém conhece ele.',voice:'Faz um trato. Ninguém precisa saber.'},
+ {id:'kimzinho',n:'Kimzinho do Foguete',hp:4,x:'foguete',pool:['foguete','foguete','osso','pata'],thr:.5,
+  intro:['Hihi! Um cachorro!','Posso apertar o botão? Posso? Vou apertar.'],
+  self:'De novo! De novo! Hihi!',hit:'Bum! Fiz bum! Aplaude, general!',hurt:'Aaaaah! Não é justo! Eu sou especial!',item:'FOGUETEEEE!',
+  dead:'Mas... era meu brinquedo...',after:'Uma criança com um botão. O mundo deixou.',voice:'Aperta o botão. Aperta.'},
+ {id:'pablo',n:'Pablo do Nariz Branco',hp:5,x:'nariz',pool:['nariz','nariz','osso','coleira','olho'],thr:.34,
+  intro:['Ô, cachorrinho! Senta aí, mano.','Aqui todo mundo é família. Até quem eu mandei matar.'],
+  self:'Tá vendo? Eu sou do povo, mano.',hit:'Nada pessoal. É negócio.',hurt:'Tranquilo... eu compro outra vida.',item:'*funga* Agora eu tô vendo tudo.',
+  dead:'Plata... o plomo... escolhi errado...',after:'Ele dava casas. Depois tirava as pessoas de dentro.',voice:'Sorri pra eles. Depois cobra.'},
+ {id:'osama',n:'Osama do Túnel',hp:5,x:'tunel',pool:['tunel','tunel','olho','osso','latido'],thr:.5,
+  intro:['Antes de começarmos, gravei uma mensagem.','São só quatro horas. Senta.'],
+  self:'Exatamente como eu disse na fita 37.',hit:'Isso vai estar na próxima fita.',hurt:'Eu... vou pro túnel.',item:'Sempre tem outro túnel.',speech:['Como eu dizia na fita 12...','Deixa eu terminar o raciocínio.','Isso me lembra a fita 89...','Capítulo sete da minha mensagem...'],
+  dead:'A fita... acabou...',after:'Ele passou a vida se escondendo. E chamava isso de coragem.',voice:'Fala mais. Fala até eles cansarem.'},
+ {id:'juncao',n:'A Junção',hp:6,x:'coroa',pool:['coroa','pente','bigode_aco','livro','peito','buraco','ilha','foguete','nariz','tunel','osso','olho'],thr:.45,
+  intro:['ORDEM. LISTA. LIVRO. PLATEIA. OURO. ACORDO. BOTÃO. FAMÍLIA. FITA.','Nós vimos como você joga, cachorro. Cada item. Cada medo.'],
+  self:'NÓS SOMOS ETERNOS.',hit:'VOCÊ JÁ É UM DE NÓS.',hurt:'',item:'NÓS LEMBRAMOS DE TUDO.',
+  dead:'Sempre... vai ter... mais um...',after:'',voice:''}
+];
+const ABA_BOSS={id:'aba',n:'Suri',hp:2,x:null,pool:['olho','osso'],thr:.5,tut:1,
+ self:'...Branca. Sorte minha. Ou azar.',hit:'Ai. Desculpa. Não, mentira.',hurt:'Ai! ...Tá, mereci.',item:'Não olha. Tô usando um item.',dead:'Tá, você ganhou. Não espera parabéns.'};
+const ABA_FACE={neutro:'aba_desinteresse',atirando:'aba_sarcastica',atingido:'aba_assustada',derrotado:'aba_constrangida'};
+
+const CORR_LIMIT=6;
+const progPhase=i=>i<3?1:i<6?2:3;
+function phaseNow(){let ph=progPhase(S.boss);if(S.corr>=3)ph++;if(S.corr>=5)ph++;return Math.min(4,ph)}
+const phaseOf=i=>progPhase(i);
+const PHASE_LINE={1:'Vou fazer o que ninguém fez.',2:'Eles merecem.',3:'Não importa o motivo. Só importa que acabem.',4:'Eu sou o próximo da lista.'};
+
+/* ---------- save ---------- */
+let S={boss:0,corr:0,stolen:[],uses:{},carry:0,bankOsso:0,lastPhase:1};
+function save(){try{localStorage.setItem('orelha_save',JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('orelha_save'));if(s&&typeof s.boss==='number')return s}catch(e){}return null}
+
+/* ---------- diálogo ---------- */
+let advance=null,typing=null;
+const dlg=$('dlg');
+dlg.addEventListener('click',()=>{if(!typing)snd('click');if(typing){typing();return}if(advance){const a=advance;advance=null;a()}});
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&dlg.classList.contains('on')){e.preventDefault();dlg.click()}});
+function say(who,text,o={}){return new Promise(res=>{
+ if(o.bg)setBg(o.bg);
+ const cs=$('csprite');if(o.sprite!==undefined){if(o.sprite){cs.src=A(o.sprite);cs.style.display='block'}else cs.style.display='none'}
+ const f=$('face');if(o.face){f.src=A(o.face);f.style.display='block';dlg.classList.remove('noface')}else{f.style.display='none';dlg.classList.add('noface')}
+ $('who').textContent=who||'';const t=$('txt');t.className=o.think?'think':'';
+ dlg.classList.add('on');let i=0;t.textContent='';$('more').style.visibility='hidden';
+ const iv=setInterval(()=>{i++;t.textContent=text.slice(0,i);if(i>=text.length)done()},22);
+ function done(){clearInterval(iv);t.textContent=text;typing=null;$('more').style.visibility='visible';advance=()=>{dlg.classList.remove('on');res()}}
+ typing=done;
+})}
+async function scene(steps){for(const s of steps){if(s.black){await black(true);await sleep(s.ms||900);if(s.text)await bigText(s.text,s.small);continue}
+ if(s.unblack){await black(false);continue}
+ if(s.bg&&!s.who){setBg(s.bg);continue}
+ await say(s.who,s.t,s)}$('csprite').style.display='none'}
+function choose(opts){return new Promise(res=>{const c=$('choices');c.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.className='btn'+(o.red?' red':'');b.textContent=o.t;b.onclick=()=>{c.classList.remove('on');res(i)};c.appendChild(b)});c.classList.add('on');c.querySelector('button').focus()})}
+function setBg(n){$('bg').src=A(n);$('rain').classList.toggle('on',['cs01','cs02','cena_prologo_rua'].includes(n))}
+function flyAt(el,cls,html,dx=0,dy=0){const r=el.getBoundingClientRect(),R=stage.getBoundingClientRect();const d=document.createElement('div');d.className='fly '+cls;d.innerHTML=html;d.style.left=((r.left+r.width/2-R.left)/R.width*100+dx)+'%';d.style.top=((r.top+r.height/3-R.top)/R.height*100+dy)+'%';stage.appendChild(d);setTimeout(()=>d.remove(),1300);return d}
+function dmgPop(t,n,heal){flyAt(t==='p'?$('orelha'):$('enemy'),'dmg'+(heal?' heal':''),(heal?'+':'-')+n,-2,0)}
+function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function black(on){$('black').classList.toggle('on',on);return sleep(800)}
+function bigText(t,small){return new Promise(res=>{const c=$('center-text');c.innerHTML='';const d=document.createElement('div');d.textContent=t;if(small){const s=document.createElement('small');s.textContent=small;d.appendChild(s)}c.appendChild(d);c.classList.add('on');const go=()=>{c.classList.remove('on');c.onclick=null;res()};setTimeout(()=>{c.onclick=go},500)})}
+
+const O=(t)=>({who:'ORELHA',t,think:1});
+const B=(t,face='aba_desinteresse')=>({who:'SURI',t,face});
+const C=(t,bg)=>Object.assign({who:'DONA CIDA',t,face:'dona_cida_sorriso'},bg?{bg}:{});
+
+/* ---------- roteiro ---------- */
+const PROLOGO=[
+ {bg:'cs01'},O('Chuva de novo. Pelo menos a caixa ainda tá seca.'),
+ O('Rua é simples. Você aprende quem te dá comida e quem te dá chute.'),
+ {bg:'cs11'},O('Depois veio a Dona Cida. Resto de arroz, um pano velho e um nome. Ninguém nunca tinha me dado um nome.'),
+ C('Vem, Orelha. Hoje tem arroz com ovo. Não conta pros outros cachorros.'),
+ O('"Orelha", por causa da orelha torta. Eu dormia na porta do barraco dela.'),
+ {bg:'cs02'},O('Uma noite vieram de caminhonete. "Limpeza urbana", disseram. Bicho de rua suja a cidade.'),
+ {bg:'cs12'},O('Tiraram ela de casa no meio da chuva. Ela gritava meu nome.'),
+ O('Eu fiquei na frente. Foi a única vez na vida que eu mordi alguém.'),
+ {black:1,ms:1400},{bg:'cs03'},{unblack:1},
+ O('Engraçado. Não dói mais.')
+];
+const LIMBO=[
+ {bg:'cs04'},B('...Ah. Chegou mais um.'),
+ O('Uma menina enrolada num cobertor. Isso é o céu? Esperava mais.'),
+ B('Eu tô ouvindo o que você pensa, tá? ...E eu também esperava mais de mim.','aba_sarcastica'),
+ B('Eu sou a Suri. A deusa das últimas chances. Não fui eu que escolhi o cargo.'),
+ B('Você morreu protegendo a única pessoa que nunca te chutou. O sistema odeia isso. Aí me obriga a te oferecer duas coisas.','aba_constrangida'),
+ {bg:'cs05'},B('Porta da esquerda: você descansa. Sem fome, sem chuva, sem chute. ...Parece ótimo, sinceramente.'),
+ B('Porta da direita: você volta. Pro subsolo da história.'),
+ B('Lá embaixo vivem as ideias que a humanidade nunca conseguiu matar. Viraram caricaturas. Mas continuam vazando pra cima.','aba_sombria'),
+ B('Os homens da caminhonete? Eles beberam disso. Gente pequena vira gente grande quando ninguém para.','aba_sombria'),
+ B('Cada um que você julgar lá embaixo enfraquece um pouco aqui em cima. E você leva isso. O Julgamento Divino.'),
+ O('E se eu perder?'),
+ B('Aí você some. De vez. ...E o preço não é só perder. Quem julga também paga. Sempre.','aba_constrangida')
+];
+const TUTORIAL=[
+ B('Claro que você ia escolher essa. *suspiro* Senta aí. Vou explicar uma vez só.','aba_sarcastica'),
+ B('O tambor tem cápsulas vermelhas e brancas. Vermelha machuca. Branca não faz nada.'),
+ B('Eu mostro quantas tem de cada. Depois embaralho. Aí é com você.'),
+ B('Na sua vez, atira em mim ou em você mesmo. Se atirar em você e for branca, joga de novo.'),
+ B('...É assim que os corajosos ganham. E é assim que os burros morrem.','aba_sarcastica'),
+ B('Os itens ficam embaixo. Toca uma vez pra ler, toca de novo pra usar. Odeio ver gente desperdiçando item.')
+];
+const POS_TUTORIAL=[
+ B('Você é bom nisso. ...Isso não é necessariamente um elogio.','aba_constrangida'),
+ {bg:'cs06'},B('Mais uma coisa. Cada julgamento leva um pedaço seu. Não sei qual. Só... repara.'),
+ B('E os itens dos réus. Se você pegar, vai querer usar. Não usa muito. Por favor.','aba_constrangida'),
+ O(PHASE_LINE[1])
+];
+const INTER=[
+ ['...Tá, ganhou. Não espera parabéns.','aba_desinteresse'],
+ ['Sua orelha... ah. Começou.','aba_constrangida'],
+ ['Você parou de abanar o rabo. Percebeu?','aba_desinteresse'],
+ ['Eu fiz chá. Não pra você. ...Tá, pra você.','aba_sorriso'],
+ ['Às vezes eu queria que você tivesse escolhido a outra porta.','aba_constrangida'],
+ ['Eu não nasci deusa, sabia? Fui a primeira humana a escolher a porta da direita. Eu ganhei todas. E gostei de ganhar.','aba_sombria'],
+ ['Quando eu percebi o que eu tinha virado, já era tarde. Me rebaixaram pra isso aqui. Atendente de últimas chances. Pra sempre.','aba_constrangida'],
+ ['Tem uma coisa grande vindo. Eu tô com medo. E eu sou uma deusa.','aba_assustada'],
+ ['Seja o que for que sair dessa última porta... volta. Tá?','aba_sorriso']
+];
+
+/* ---------- estado da luta ---------- */
+let F=null;
+const UI={};
+function mkSide(hp,items){return{hp,max:hp,items:items||[],shield:0,dbl:0,collar:0,noItems:0}}
+function phase(){return F&&F.tut?1:phaseNow()}
+async function addCorr(d){const o=S.corr;S.corr=Math.max(0,Math.round((o+d)*2)/2);save();if(F)render();
+ if(o<4&&S.corr>=4){msg('⚠ A alma do Orelha está rachando (4 de 6).');await thought('Algo rachou dentro de mim.',true,2200)}
+ else if(o<5&&S.corr>=5){msg('⚠ Mais um item roubado e talvez não tenha volta (5 de 6).');await thought('Eu tô virando um deles?',true,2200)}}
+function topUse(){const t=Object.entries(S.uses).sort((a,b)=>b[1]-a[1])[0];return t&&t[0]}
+function setOrelha(e){$('orelha').src=A('orelha_f'+phase()+'_'+e)}
+const IMGOK={};function hasImg(n){if(n in IMGOK)return IMGOK[n];IMGOK[n]=false;const i=new Image();i.onload=()=>IMGOK[n]=true;i.src=A(n);return false}
+function enemyImg(pose){const b=F.boss;const id=b.id;if(pose==='si_mesmo'){const n=id+'_si_mesmo';if(hasImg(n)){$('enemy').src=A(n);return}pose='atirando'}$('enemy').src=A(id==='aba'?ABA_FACE[pose]:id+'_'+pose)}
+function renderHp(el,s){const prev=+(el.dataset.hp||s.hp);el.innerHTML=Array.from({length:s.max},(_,i)=>`<img class="${i<prev&&i>=s.hp?'lost':''}" src="${A(i<s.hp?'ui_vida':'ui_vida_perdida')}" alt="">`).join('');el.dataset.hp=s.hp}
+let sel=-1;
+function render(){
+ renderHp($('eHp'),F.e);renderHp($('pHp'),F.p);
+ $('eName').textContent=F.boss.n;
+ $('eItems').innerHTML=F.e.items.map((i,k)=>`<div class="slot${k>=(F.eShown||0)?' pop':''}" data-k="${k}" title="${ITEMS[i].n}"><img src="${A(IMG[i])}" alt="${ITEMS[i].n}"></div>`).join('');
+ F.eShown=F.e.items.length;const pi=$('pItems');pi.innerHTML='';const pShown=F.pShown||0;F.pShown=F.p.items.length;
+ F.p.items.forEach((it,k)=>{const b=document.createElement('button');b.className='slot'+(ITEMS[it].x?' stolen':'')+(k===sel?' sel':'')+(k>=pShown?' pop':'');b.setAttribute('aria-label',ITEMS[it].n);b.innerHTML=`<img src="${A(IMG[it])}" alt="">`;b.onclick=()=>clickItem(k);pi.appendChild(b)});
+ const sh=$('shells');sh.innerHTML=F.shells.map((s,k)=>{const kn=F.pk[k];return kn?`<img src="${A(kn==='L'?'ui_capsula_viva':'ui_capsula_vazia')}" alt="">`:'<div class="unk"></div>'}).join('');
+ const L=F.shells.filter(s=>s==='L').length;
+ $('info').textContent=`Tambor: ${F.shells.length} · carregadas ${F.liveKnown} vivas / ${F.blankKnown} vazias`+(F.p.dbl?' · Peito ativo (2 de dano)':'')+(F.p.shield?' · Bigode de Aço ativo':'');
+ $('almaw').style.display=F.tut?'none':'flex';
+ $('alma').innerHTML=Array.from({length:CORR_LIMIT},(_,i)=>`<i class="${S.corr>=i+1?'on':S.corr>=i+.5?'half':''}"></i>`).join('');
+ $('orelha').style.borderColor=S.corr>=5?'#8a1c16':S.corr>=3?'#6a4214':'#1f1f1a';
+ const my=F.turn==='p'&&!F.busy;
+ $('shootE').disabled=!my;$('shootP').disabled=!my;$('actions').classList.toggle('wait',!my);
+ pi.querySelectorAll('button').forEach(b=>b.disabled=!my);
+}
+function msg(t){$('msg').textContent=t}
+$('eItems').addEventListener('click',e=>{const sl=e.target.closest('.slot');if(!sl||!F)return;const it=F.e.items[+sl.dataset.k];if(!it)return;$('tip').textContent=`Item do réu · ${ITEMS[it].n}: ${ITEMS[it].d}`;$('tip').classList.add('on');clearTimeout(window.__tipT);window.__tipT=setTimeout(()=>$('tip').classList.remove('on'),3500)});
+async function bubble(t,ms=1700){if(!t)return;const b=$('bubble');b.textContent=t;b.classList.add('on');await sleep(ms);b.classList.remove('on')}
+async function thought(t,voice,ms=2200){const el=$('thought');el.textContent=t;el.classList.toggle('voice',!!voice);el.classList.add('on');await sleep(ms);el.classList.remove('on')}
+function fx(red){const f=$('flash');f.classList.toggle('red',red);f.classList.remove('on');void f.offsetWidth;f.classList.add('on');if(red){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}}
+
+function fight(boss){return new Promise(resolve=>{
+ F={boss,tut:!!boss.tut,p:mkSide(4),e:mkSide(boss.hp),shells:[],pk:[],ek:[],turn:'p',round:0,busy:true,resolve,dealSteal:0,hurtIdx:0,shots:0,cont:0,sinceUseful:0};
+ if(!F.tut){F.p.hp=4-(S.carry||0);if(S.bankOsso){F.p.items.push('osso');S.bankOsso=0}}
+ setBg(boss.id==='aba'?'cena_limbo':'arena_'+boss.id);$('csprite').style.display='none';
+ $('enemy').style.opacity=1;$('enemy').classList.remove('sink');anim($('enemy'),'enter');enemyImg('neutro');setOrelha('neutro');
+ $('hud').classList.add('on');$('enemy').style.display='block';$('bg').classList.add('dim');
+ sel=-1;render();
+ (async()=>{if(!F.tut)await offerItem();newRound()})();
+})}
+async function offerItem(){
+ const a=pick(BASE);let b=S.stolen.length?pick(S.stolen):pick(BASE.filter(x=>x!==a));
+ msg('Escolha um item para começar.');
+ const c=await choose([{t:`${ITEMS[a].n} (base): ${ITEMS[a].d}`},{t:`${ITEMS[b].n} (${ITEMS[b].x?'roubado':'base'}): ${ITEMS[b].d}`,red:ITEMS[b].x?1:0}]);
+ F.p.items.push(c===0?a:b);render();
+}
+async function newRound(){
+ F.busy=true;F.round++;render();
+ const max=F.tut?4:Math.min(8,3+Math.floor(S.boss/2)+rnd(3));
+ const n=2+rnd(max-1),live=1+rnd(n-1);
+ F.liveKnown=live;F.blankKnown=n-live;
+ F.shells=[...Array(live).fill('L'),...Array(n-live).fill('B')];
+ F.pk=F.shells.slice();render();
+ msg(`${live} ${live>1?'vivas':'viva'}, ${n-live} ${n-live>1?'vazias':'vazia'}`);snd('item');
+ await sleep(1800);anim($('shells'),'jig');anim($('gun'),'spin');snd('shuffle');await sleep(800);$('shells').classList.remove('jig');
+ for(let i=F.shells.length-1;i>0;i--){const j=rnd(i+1);[F.shells[i],F.shells[j]]=[F.shells[j],F.shells[i]]}
+ F.pk=F.shells.map(()=>null);F.ek=F.shells.map(()=>null);
+ // itens
+ const give=F.tut?1:2;
+ const ppool=BASE.concat(S.stolen);
+ const USEFUL=['olho','osso','coleira'];
+ for(let k=0;k<give;k++){if(F.p.items.length<6){let it=pick(ppool);if(F.sinceUseful>=2&&!USEFUL.includes(it))it=pick(USEFUL);F.sinceUseful=USEFUL.includes(it)?0:F.sinceUseful+1;F.p.items.push(it)}}
+ let epool=F.boss.pool.slice();
+ if(F.boss.id==='juncao'){const top=topUse();if(top)epool.push(top,top,top)}
+ for(let k=0;k<give;k++){if(F.e.items.length<6)F.e.items.push(pick(epool))}
+ if(F.boss.id==='saddam'&&F.e.hp<=2&&(F.holes||0)<2&&F.e.items.filter(i=>i==='buraco').length<2)F.e.items.push('buraco');
+ msg('Embaralhado.');render();await sleep(700);
+ // especiais
+ if(F.boss.id==='maozinha'&&F.round>1&&F.round%2===1&&F.p.items.length){const k=rnd(F.p.items.length);const it=F.p.items.splice(k,1)[0];render();await bubble(F.boss.confisca,2000);msg(`Maozinha confiscou: ${ITEMS[it].n}`);await sleep(900)}
+ if(F.boss.id==='jeffrey'){
+  if(F.dealSteal){for(let k=0;k<1&&F.p.items.length;k++){const it=F.p.items.splice(rnd(F.p.items.length),1)[0];if(F.e.items.length<6)F.e.items.push(it)}F.dealSteal=0;render();await bubble('O trato tem juros, cachorrinho.',2000)}
+  if(F.round%2===1){await bubble(F.boss.deal,1600);const c=await choose([{t:'Aceitar o trato (+1 item e +1 vida agora, ele cobra depois)'},{t:'Recusar',red:1}]);
+   if(c===0){if(F.p.items.length<6)F.p.items.push(pick(BASE));F.p.hp++;if(F.p.hp>F.p.max)F.p.max=F.p.hp;dmgPop('p',1,1);F.dealSteal=1;await addCorr(1);render();await bubble('Ótimo. Eu cobro depois.',1500)}else await bubble('Que pena. Eu sempre consigo o que quero.',1500)}
+ }
+ F.turn='p';F.busy=false;msg('Sua vez.');tenseFace();render();
+}
+function tenseFace(){const L=F.shells.filter(s=>s==='L').length;setOrelha(L/F.shells.length>.5?'tenso':'neutro')}
+
+function clickItem(k){
+ if(F.turn!=='p'||F.busy)return;
+ const it=F.p.items[k];
+ if(sel!==k){sel=k;$('tip').textContent=`${ITEMS[it].n}: ${ITEMS[it].d}${ITEMS[it].x?' (roubado: aumenta a corrupção)':''} Toque de novo para usar.`;$('tip').classList.add('on');render();return}
+ sel=-1;$('tip').classList.remove('on');
+ F.p.items.splice(k,1);
+ usePlayer(it);
+}
+async function usePlayer(it){
+ F.busy=true;render();snd('item');
+ S.uses[it]=(S.uses[it]||0)+1;
+ await applyItem('p',it);
+ if(!F.tut&&!ITEMS[it].x)await addCorr(-.5);
+ if(ITEMS[it].x&&!F.tut){await addCorr(1);
+  if(phase()>=3){const done=BOSSES.slice(0,S.boss).filter(b=>b.voice);if(done.length){const b=pick(done);await thought(`"${b.voice}"`,true,2200)}}}
+ if(checkEnd())return;
+ if(!F.shells.length){await sleep(500);return newRound()}
+ if(F.turn==='p'){F.busy=false;render()}else{render();enemyTurn()}
+}
+async function applyItem(side,it){
+ flyAt($('gun'),'',`<img class="itemfly" src="${A(IMG[it])}" alt="">`,-3,-14);
+ const me=side==='p'?F.p:F.e,op=side==='p'?F.e:F.p,who=side==='p'?'Você':F.boss.n.split(' ')[0];
+ const K=side==='p'?F.pk:F.ek;
+ switch(it){
+  case 'olho':K[0]=F.shells[0];msg(side==='p'?`A próxima cápsula é ${F.shells[0]==='L'?'VIVA':'VAZIA'}.`:`${who} espiou a próxima cápsula.`);break;
+  case 'pente':K[0]=F.shells[0];if(F.shells[1])K[1]=F.shells[1];msg(side==='p'?`Próximas: ${F.shells.slice(0,2).map(s=>s==='L'?'VIVA':'VAZIA').join(', ')}.`:`${who} penteou o bigode e viu duas cápsulas.`);break;
+  case 'nariz':{const j=rnd(F.shells.length);K[j]=F.shells[j];msg(side==='p'?`A cápsula nº ${j+1} é ${F.shells[j]==='L'?'VIVA':'VAZIA'}.`:`${who} cheirou o tambor.`);break}
+  case 'coleira':op.collar=1;msg(side==='p'?'O réu vai ter que atirar em si mesmo.':`${who} pôs a coleira em você.`);break;
+  case 'osso':if(me.hp<me.max){me.hp++;dmgPop(side,1,1);snd('heal')}msg(`${who} recuperou 1 vida.`);break;
+  case 'latido':{const kn=side==='p'?F.pk[0]:F.ek[0];F.shells[0]=F.shells[0]==='L'?'B':'L';if(F.pk[0])F.pk[0]=F.shells[0];if(F.ek[0])F.ek[0]=F.shells[0];msg(side==='p'?(kn?`INVERTIDA: a próxima agora é ${F.shells[0]==='L'?'VIVA':'VAZIA'}.`:'INVERTIDA: a próxima cápsula trocou de tipo.'):`${who} inverteu a próxima cápsula.`);break}
+  case 'pata':{const j=rnd(F.shells.length+1);F.shells.splice(j,0,'L');F.pk.splice(j,0,null);F.ek.splice(j,0,null);F.liveKnown++;msg(`${who} colocou mais uma viva no tambor.`);break}
+  case 'bigode_aco':me.shield=1;msg(`${who} vestiu o Bigode de Aço.`);break;
+  case 'livro':op.noItems=1;msg(side==='p'?'O réu não pode usar itens no próximo turno.':`${who} proibiu seus itens no próximo turno.`);break;
+  case 'peito':me.dbl=1;msg(`${who} estufou o peito: próximo tiro tira 2.`);break;
+  case 'buraco':msg(`${who} se escondeu no buraco e passou a vez.`);F.turn=side==='p'?'e':'p';break;
+  case 'ilha':if(op.items.length){const s=op.items.splice(rnd(op.items.length),1)[0];if(me.items.length<6)me.items.push(s);msg(`${who} roubou: ${ITEMS[s].n}.`)}else msg('Não tinha nada pra roubar.');break;
+  case 'foguete':if(Math.random()<.5){op.hp=Math.max(0,op.hp-2);dmgPop(side==='p'?'e':'p',2);fx(true);snd('live');msg('O foguete acertou em cheio!');if(side==='p')enemyHurt();else setOrelha('ferido')}else{me.hp=Math.max(0,me.hp-1);dmgPop(side,1);fx(true);snd('live');msg(`O foguete explodiu na cara de ${side==='p'?'você':who}.`);if(side==='p')setOrelha('ferido');else enemyHurt()}break;
+  case 'tunel':{const s=F.shells.shift();F.pk.shift();F.ek.shift();msg(`${who} jogou a cápsula no túnel: era ${s==='L'?'VIVA':'VAZIA'}.`);break}
+  case 'coroa':{const x=pick(['pente','bigode_aco','livro','peito','ilha','foguete','nariz','tunel']);msg(`A coroa virou: ${ITEMS[x].n}`);render();await sleep(900);await applyItem(side,x);return}
+ }
+ render();await sleep(1100);
+}
+function enemyHurt(){enemyImg('atingido');$('enemy').classList.add('hit');setTimeout(()=>{$('enemy').classList.remove('hit');if(F&&F.e.hp>0)enemyImg('neutro')},700)}
+
+async function shoot(side,target){
+ F.busy=true;render();
+ const me=side==='p'?F.p:F.e,tg=target==='p'?F.p:F.e;
+ $('gun').className=side==='e'?'held':(target==='e'?'toE':'toP');
+ if(side==='e'){enemyImg(target==='e'?'si_mesmo':'atirando');$('enemy').classList.add('shooting')}
+ if(side==='p'&&target==='p'){const n='orelha_f'+phase()+'_si_mesmo';if(hasImg(n))$('orelha').src=A(n);else setOrelha('tenso')}
+ await sleep(side==='e'?900:500);
+ const s=F.shells.shift();F.pk.shift();F.ek.shift();if(side==='p')F.shots++;
+ anim($('gun'),'recoil');flyAt($('gun'),'',`<img class="shellfly" src="${A(s==='L'?'ui_capsula_viva':'ui_capsula_vazia')}" alt="">`,0,0);
+ let extra=false;
+ if(s==='L'){let dmg=me.dbl?2:1;me.dbl=0;if(tg.shield){tg.shield=0;dmg=0}
+  tg.hp=Math.max(0,tg.hp-dmg);fx(true);snd('live');if(dmg)dmgPop(target,dmg);
+  msg(dmg===0?'O Bigode de Aço segurou o tiro!':dmg===2?'VIVA! 2 de dano!':'VIVA!');
+  if(target==='p'){setOrelha('ferido');if(side==='e')await bubble(F.boss.hit,1500);else await thought('...burro.')}
+  else{enemyHurt();setOrelha('sorriso');await bubble(F.boss.id==='juncao'&&!F.p2?(BOSSES[F.hurtIdx++%9].dead):F.boss.hurt,1500);if(F.boss.id==='juncao'&&!F.p2&&F.e.hp>0&&F.e.hp<=3)F.p2pending=1}
+ }else{me.dbl=0;fx(false);snd('blank');msg('Vazia.');
+  if(side===target){extra=true;if(side==='e')await bubble(F.boss.self,1500)}
+ }
+ $('gun').className='';
+ $('enemy').classList.remove('shooting');
+ if(side==='e'&&F.e.hp>0)enemyImg('neutro');
+ await sleep(600);
+ if(checkEnd())return;
+ if(F.p2pending){F.p2pending=0;await juncaoFury();return}
+ if(!F.shells.length){await sleep(400);F.turn=extra?side:(side==='p'?'e':'p');return newRound().then(()=>{if(F.turn==='e')enemyTurn()})}
+ F.turn=extra?side:(side==='p'?'e':'p');
+ if(F.turn==='e'){render();enemyTurn()}else{F.busy=false;msg('Sua vez.');tenseFace();render()}
+}
+async function juncaoFury(){
+ F.p2=1;F.busy=true;render();
+ fx(true);snd('live');await bubble('NÃO! NÓS NÃO MORREMOS! NÓS VOLTAMOS!',2200);
+ F.boss=Object.assign({},F.boss,{n:'A Junção (fúria)',self:'AINDA NÃO!',hit:'TODOS NÓS CONTRA VOCÊ!',hurt:'ISSO... NÃO... ACABA...',item:'MAIS! MAIS!'});
+ const live=4+rnd(2),n=8;F.liveKnown=live;F.blankKnown=n-live;
+ F.shells=[...Array(live).fill('L'),...Array(n-live).fill('B')];F.pk=F.shells.slice();render();
+ msg(`FÚRIA: ${live} vivas, ${n-live} vazias`);await sleep(1800);anim($('shells'),'jig');anim($('gun'),'spin');snd('shuffle');await sleep(800);$('shells').classList.remove('jig');
+ for(let i=F.shells.length-1;i>0;i--){const j=rnd(i+1);[F.shells[i],F.shells[j]]=[F.shells[j],F.shells[i]]}
+ F.pk=F.shells.map(()=>null);F.ek=F.shells.map(()=>null);
+ for(let k=0;k<2;k++)if(F.e.items.length<6)F.e.items.push(pick(F.boss.pool));
+ F.turn='p';F.busy=false;msg('Sua vez.');tenseFace();render();
+}
+function checkEnd(){
+ if(F.e.hp<=0){F.busy=true;render();win();return true}
+ if(F.p.hp<=0){F.busy=true;render();lose();return true}
+ return false}
+
+async function enemyTurn(){
+ F.busy=true;render();await sleep(700);
+ const b=F.boss,e=F.e;
+ if(e.collar){e.collar=0;msg(`A coleira obriga ${b.n.split(' ')[0]} a atirar em si mesmo.`);await sleep(900);return shoot('e','e')}
+ // itens
+ if(e.noItems){e.noItems=0;msg('Itens proibidos neste turno.');await sleep(700)}
+ else{
+  let guard=0;
+  while(guard++<4&&F.shells.length){
+   const it=decideItem();if(!it)break;
+   e.items.splice(e.items.indexOf(it),1);snd('item');render();
+   if(b.id!=='aba'||Math.random()<.5)await bubble(b.item,1200);
+   await applyItem('e',it);
+   if(checkEnd())return;
+   if(it==='buraco'){F.busy=false;msg('Sua vez.');render();return}
+   if(!F.shells.length){await sleep(400);F.turn='p';return newRound()}
+  }
+ }
+ if(b.speech){await bubble(pick(b.speech),1400)}
+ // decisão
+ const kn=F.ek[0];
+ const L=F.shells.filter(s=>s==='L').length,T=F.shells.length;
+ let p=L/T,target;
+ let thr=b.thr;
+ if(b.id==='pablo')thr=F.round<=2?.75:.30;
+ if(F.p2)thr=.4;
+ if(kn)target=kn==='L'?'p':'e';
+ else if(b.id==='adolfao'&&L===T-L){msg('DESORDEM DETECTADA: vivas e vazias iguais. Ele sempre atira em você.');await bubble('Desordem! Números iguais! Inaceitável!',1500);target='p'}
+ else if(b.id==='stalino')target=p<.25?'e':'p';
+ else if((b.id==='kimzinho'&&Math.random()<.22)||(b.tut&&Math.random()<.3))target=Math.random()<.5?'p':'e';
+ else target=p>=thr?'p':'e';
+ return shoot('e',target);
+}
+function decideItem(){
+ const e=F.e,it=e.items,has=x=>it.includes(x),kn=F.ek[0];
+ const L=F.shells.filter(s=>s==='L').length,p=L/F.shells.length;
+ if(has('osso')&&e.hp<e.max)return 'osso';
+ if(F.boss.id==='juncao'){const t=topUse();if(t&&has(t)&&!['osso','latido','buraco','pata'].includes(t)&&Math.random()<.6)return t}
+ if(has('bigode_aco')&&!e.shield&&!F.eShieldUsed&&(F.boss.id==='stalino'||F.eShieldRound!==F.round)){F.eShieldRound=F.round;if(F.boss.id==='stalino')F.eShieldUsed=1;return 'bigode_aco'}
+ if(has('livro')&&F.p.items.length&&!F.p.noItems)return 'livro';
+ if(has('ilha')&&F.p.items.length&&e.items.length<6)return 'ilha';
+ if(has('buraco')&&e.hp<=1&&!kn&&(F.holes||0)<2){F.holes=(F.holes||0)+1;return 'buraco'}
+ if(!kn&&has('olho'))return 'olho';
+ if(!kn&&has('pente'))return 'pente';
+ if(!kn&&has('nariz')&&Math.random()<.6)return 'nariz';
+ if(has('tunel')&&(kn==='B'||(!kn&&p>.5))&&F.shells.length>1)return kn==='B'?null:'tunel';
+ if(has('latido')&&kn==='B')return 'latido';
+ if(has('coleira')&&!F.p.collar&&Math.random()<.6)return 'coleira';
+ if(has('pata')&&p<.5&&F.shells.length<12)return 'pata';
+ if(has('peito')&&!e.dbl&&(kn==='L'||(!kn&&p>=.5)))return 'peito';
+ if(has('foguete')&&(F.boss.id==='kimzinho'||Math.random()<.4))return 'foguete';
+ if(has('coroa')&&Math.random()<.5)return 'coroa';
+ return null;
+}
+$('shootE').onclick=()=>{if(F&&F.turn==='p'&&!F.busy){sel=-1;$('tip').classList.remove('on');shoot('p','e')}};
+$('shootP').onclick=()=>{if(F&&F.turn==='p'&&!F.busy){sel=-1;$('tip').classList.remove('on');shoot('p','p')}};
+
+async function win(){
+ snd('win');enemyImg('derrotado');setOrelha('vitoria');await bubble(F.boss.dead,2200);
+ $('enemy').classList.add('sink');await sleep(1200);
+ $('hud').classList.remove('on');$('enemy').style.display='none';$('bg').classList.remove('dim');
+ const r=F.resolve,res={hp:F.p.hp,max:F.p.max,round:F.round,shots:F.shots,cont:F.cont};F=null;r(res)}
+async function lose(){
+ setOrelha('ferido');snd('lose');await sleep(900);
+ if(!F.tut&&F.cont<3){msg('O Orelha caiu.');
+  const c=await choose([{t:'Recomeçar a partida do zero'},{t:`Continuar com −1 vida máxima (${3-F.cont} de 3)`,red:1}]);
+  if(c===1){F.cont++;F.p.max=Math.max(1,F.p.max-1);F.p.hp=F.p.max;F.p.shield=0;F.p.dbl=0;F.p.collar=0;F.shells=[];F.pk=[];F.ek=[];F.turn='p';render();await thought('Ainda não.');return newRound()}}
+ $('hud').classList.remove('on');$('enemy').style.display='none';$('bg').classList.remove('dim');
+ await black(true);await bigText('O Orelha sumiu.','Toque para sentar de novo à mesa.');await black(false);
+ const r=F.resolve;F=null;r(false)}
+
+/* ---------- campanha ---------- */
+async function intro(b){
+ setBg('arena_'+b.id);playMusic(b.id);
+ for(const l of b.intro)await say(b.n,l,{sprite:b.id+'_neutro'});
+}
+async function interlude(i){
+ setBg('cena_limbo');playMusic('interludio');
+ const [t,f]=INTER[i];
+ if(i===5||i===6)setBg('cs13');
+ const quiet=S.corr>=4&&i!==5&&i!==6;
+ if(quiet)await say('SURI',pick(['...','(ela não olha pra você)','...Tá.']),{face:'aba_desinteresse'});
+ else await say('SURI',t,{face:f});
+ const b=BOSSES[i];if(b.after)await say('ORELHA',b.after,{think:1});
+}
+async function campaign(){
+ while(S.boss<10){
+  const b=BOSSES[S.boss];
+  if(S.boss===9){playMusic('juncao')}
+  if(S.boss===9)await scene([{bg:'cs08'},B('Orelha... eles não sumiram de verdade. As ideias não morrem. Elas se juntam.','aba_assustada'),O('Nove monstros. Uma mesa. Eu só tenho o que sobrou de mim.')]);
+  await intro(b);
+  const res=await fight(b);
+  if(!res)continue;
+  const fresh=b.x&&!S.stolen.includes(b.x)&&S.boss<9;if(fresh)S.stolen.push(b.x);
+  if(S.boss<9){
+   if(res.hp<res.max)S.carry=Math.min(2,(S.carry||0)+1);
+   const alma=Array.from({length:CORR_LIMIT},(_,i)=>S.corr>=i+1?'■':S.corr>=i+.5?'◧':'□').join('');
+   await black(true);
+   await bigText('RÉU JULGADO: '+b.n,`${fresh?'Item roubado liberado: '+ITEMS[b.x].n+'\n':''}Alma: ${alma}  (corrupção ${S.corr} de ${CORR_LIMIT})\nRodadas ${res.round} · seus tiros ${res.shots} · vidas no fim ${res.hp}/${res.max}${res.cont?' · continuou '+res.cont+'x':''}\nVidas perdidas que você carrega: ${S.carry} (no máximo 2)`);
+   setBg('cena_mesa_base');await black(false);
+   if(S.carry>0){const c=await choose([{t:'Curar 1 vida perdida'},{t:'Guardar um Osso para a próxima partida'}]);if(c===0)S.carry--;else S.bankOsso=1}
+   else{S.bankOsso=1;await say('ORELHA','Guardei um Osso pra próxima mesa.',{think:1})}
+   await interlude(S.boss);
+  }
+  S.boss++;
+  const ph=phaseNow();
+  if(S.boss<10&&ph>(S.lastPhase||1)){
+   if(ph>=3&&!S.puddle){S.puddle=1;await scene([{bg:'cs07'},O('A poça mostrou um cachorro que eu não conheço.'),O(PHASE_LINE[ph])])}
+   else await say('ORELHA',PHASE_LINE[ph],{think:1});
+   S.lastPhase=ph;
+  }
+  save();
+ }
+ await ending();
+}
+const BLACK_DOG=[B('Uma última coisa. Você não foi o primeiro cachorro.','aba_sombria'),{bg:'cs14'},B('Teve um antes de você. Um vira-lata preto. Ele também escolheu a porta da direita.','aba_sombria'),B('...Eu nunca mais vi ele.','aba_constrangida')];
+async function ending(){
+ if(S.corr<CORR_LIMIT){playMusic('final_a');
+  await scene([{bg:'cs09'},B('Acabou. ...Você ainda tá aí? Tipo, você mesmo?','aba_constrangida'),O('Acho que sim. Sobrou um pouco.'),
+   {bg:'cs11'},B('A Dona Cida tá bem. Eu fui olhar. Ela ainda deixa o pano velho na porta.','aba_sorriso'),C('...Orelha? Ainda deixo teu pano aqui, viu.'),{bg:'cs09'},
+   B('A porta da esquerda ainda tá aberta. Eu deixei. ...Não conta pra ninguém.','aba_sorriso'),B('Dorme, Orelha. Eu fico de olho.','aba_sorriso'),
+   ...BLACK_DOG,O('Pela primeira vez, não tá chovendo.')]);
+  await black(true);await bigText('FINAL A: O DESCANSO','Criado por Kirk');
+ }else{playMusic('final_b');
+  await scene([{bg:'cs10'},B('Orelha? ...Orelha, responde.','aba_assustada'),{who:'ORELHA',t:'Ainda tem gente lá fora.'},
+   B('Já chega. Você ganhou.','aba_constrangida'),{who:'ORELHA',t:'Ninguém ganha. Só tem a próxima cápsula.'},
+   {bg:'cs11'},O('A Dona Cida... ainda deixa o pano na porta. Não importa.'),{bg:'cs10'},
+   B('...O cargo passou pra você. Eu sinto. Eu tô... livre.','aba_assustada'),B('Desculpa. Eu devia ter fechado a porta da direita.','aba_constrangida'),
+   ...BLACK_DOG,{black:1,ms:800,text:'O Orelha senta no trono. Um tambor começa a girar.'}]);
+  await black(true);await bigText('FINAL B: O NOVO JUIZ','Criado por Kirk');
+ }
+ try{localStorage.removeItem('orelha_save')}catch(e){}
+ await black(false);showTitle();
+}
+async function newGame(){
+ $('title').classList.remove('on');$('bg').classList.add('kb');
+ S={boss:0,corr:0,stolen:[],uses:{},carry:0,bankOsso:0,lastPhase:1};
+ playMusic('prologo');await scene(PROLOGO);playMusic('limbo');await scene(LIMBO);
+ const c=await choose([{t:'Porta da esquerda: descansar'},{t:'Porta da direita: voltar',red:1}]);
+ if(c===0){await scene([B('...Boa escolha. Sério. Dorme bem, Orelha.','aba_sorriso'),{bg:'cs09'},B('Você não ia gostar do que tem lá embaixo.','aba_sorriso')]);await black(true);await bigText('FINAL SECRETO: A PORTA DA ESQUERDA','Criado por Kirk');await black(false);return showTitle()}
+ await scene(TUTORIAL);playMusic('tutorial');
+ let ok=false;while(!ok)ok=await fight(ABA_BOSS);
+ await scene(POS_TUTORIAL);save();
+ await campaign();
+}
+async function cont(){$('title').classList.remove('on');$('bg').classList.add('kb');const s=load();if(!s)return newGame();S=Object.assign({uses:{},carry:0,bankOsso:0,lastPhase:1},s);await say('ORELHA',PHASE_LINE[phaseNow()],{think:1,bg:'cena_mesa_base'});await campaign()}
+function showTitle(){setBg('cena_titulo');$('bg').classList.remove('kb');playMusic('titulo');$('title').classList.add('on');$('bCont').style.display=load()?'':'none'}
+$('rotok').onclick=()=>$('rot').classList.remove('show');
+$('fs').onclick=async()=>{try{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){$('fs').textContent='Tela cheia indisponível aqui'}};
+$('mute').classList.toggle('off',muted);$('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('orelha_mute',muted?'1':'0')}catch(e){}$('mute').classList.toggle('off',muted);if(muted)music.pause();else if(musKey)music.play().catch(()=>{})};
+$('bNew').onclick=newGame;$('bCont').onclick=cont;
+// pré-carregar
+['cs01','cs02','cs03','cs04','cs05','cena_limbo','aba_desinteresse','aba_sarcastica','orelha_f1_neutro','ui_vida','ui_vida_perdida','ui_capsula_viva','ui_capsula_vazia'].forEach(n=>{const i=new Image();i.src=A(n)});
+[...BOSSES.map(b=>b.id),'aba'].forEach(id=>hasImg(id+'_si_mesmo'));[1,2,3,4].forEach(f=>hasImg('orelha_f'+f+'_si_mesmo'));
+showTitle();
+window.__orelha={get F(){return F},get S(){return S},BOSSES,ITEMS};
+}
+</script>
+</body>
+</html>
