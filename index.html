@@ -65,7 +65,7 @@ button{font-family:'Pixelify Sans',sans-serif;cursor:pointer}
 #bubble{position:absolute;left:50%;top:3cqw;transform:translateX(-50%);max-width:40cqw;background:#efe6c8;color:#15130e;font-size:1.9cqw;padding:.8cqw 1.4cqw;border:.25cqw solid #000;opacity:0;transition:opacity .25s;text-align:center;pointer-events:none}
 #bubble.on{opacity:1}
 #thought{position:absolute;left:2cqw;bottom:38%;max-width:34cqw;font-size:1.8cqw;font-style:italic;color:var(--ink);text-shadow:0 .2cqw 0 #000;opacity:0;transition:opacity .3s;pointer-events:none}
-#thought.on{opacity:1}#thought.voice{color:#ff5a4f}
+#thought{z-index:30}#thought.on{opacity:1}#thought.voice{color:#ff5a4f}
 #tip{position:absolute;left:21cqw;bottom:15cqw;max-width:40cqw;background:var(--panel);border:.2cqw solid var(--lamp);padding:.6cqw 1cqw;font-size:1.6cqw;display:none}
 #tip.on{display:block}
 /* dialog */
@@ -247,6 +247,8 @@ body,#stage{font-family:'VT323','Pixelify Sans',"Noto Sans SC","Noto Sans KR","N
 .cred h4{font-family:'Pixelify Sans',sans-serif;font-size:2.4cqw;color:var(--blood);margin:2cqw 0 0}
 .cred p{font-size:2.3cqw;margin:0}
 .slot.locked{opacity:.5;filter:grayscale(1);cursor:default}
+.mst{font-style:normal;font-size:1.1cqw;background:#2a2617;border:.15cqw solid var(--lamp);padding:0 .4cqw;margin-left:.3cqw}
+img.ai{width:3.4cqw;height:3.4cqw;object-fit:cover;border:.15cqw solid #3a372c;background:#000}
 .slot.locked b{position:absolute;right:.1cqw;bottom:0;font-size:1.3cqw;color:#fff;filter:none}
 #bDog{position:absolute;left:1.4cqw;bottom:5.6cqw;font-size:1.5cqw;text-decoration:none}
 #mpBox{position:absolute;inset:0;z-index:48;background:rgba(7,8,10,.97);display:none;flex-direction:column;padding:2cqw 3cqw;gap:1.4cqw}
@@ -287,6 +289,77 @@ body,#stage{font-family:'VT323','Pixelify Sans',"Noto Sans SC","Noto Sans KR","N
 #mpBox .ach b{display:block;font-family:'Pixelify Sans',sans-serif;font-size:1.7cqw}
 #mpBox .ach small{display:block;font-size:1.45cqw;color:var(--ink)}
 #mpBox .ach i{display:block;font-size:1.2cqw;color:var(--dim);font-style:normal;margin-top:.3cqw}
+#mroom{position:absolute;inset:0;transform-origin:50% 55%;transition:transform .9s ease}
+.rbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rseat{position:absolute;display:flex;flex-direction:column-reverse;align-items:center;pointer-events:none}
+.rseat{z-index:1}.rfg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;pointer-events:none}
+.rgrid,.rmat{z-index:3}
+.rseat.front{left:50%;bottom:36.5%;height:33%;translate:-50% 0}
+.rseat.left{left:2%;bottom:14%;height:50%}
+.rseat.right{right:2%;bottom:14%;height:50%}
+.rseat.left .rspr,.rseat.right .rspr{filter:brightness(.88) drop-shadow(0 .5cqw .6cqw rgba(0,0,0,.7))}
+.rspr{height:100%;width:auto;filter:drop-shadow(0 .5cqw .6cqw rgba(0,0,0,.7))}
+.rspr.act{animation:rpop .25s}
+@keyframes rpop{from{scale:.96}to{scale:1}}
+.rseat .rash{height:34%;margin-bottom:-2%}
+.rname{font-family:'Pixelify Sans',sans-serif;font-size:1.8cqw;color:#e8e2c8;text-shadow:0 .2cqw 0 #000,0 0 1cqw #000;margin-bottom:.4cqw;letter-spacing:.1cqw}
+.rseat.turn .rname{color:var(--lamp)}
+.rmat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:.4cqw;translate:-50% 0;pointer-events:none}
+.rmat.front{left:33%;top:55%}.rmat.left{left:13%;top:78%}.rmat.right{left:87%;top:78%}
+.rgrid{position:absolute;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);pointer-events:none}
+.rgrid.left{left:17.8%;top:63.2%;width:14.8%;height:11.8%;transform:skewX(-41deg)}
+.rgrid.right{left:67.4%;top:63.2%;width:14.8%;height:11.8%;transform:skewX(41deg)}
+.rgrid.front{left:42.8%;top:56.6%;width:14.4%;height:4.6%}
+.rgrid.meL,.rgrid.meR{top:80%;width:15%;height:17%;grid-template-columns:repeat(2,1fr);z-index:7}
+.rgrid.meL{left:21%;transform:perspective(40cqw) rotateX(38deg) rotateZ(4deg)}.rgrid.meR{left:64%;transform:perspective(40cqw) rotateX(38deg) rotateZ(-4deg)}
+.rc{position:relative;display:flex;align-items:flex-end;justify-content:center;background:none;border:0;padding:0;margin:0;min-height:0;font-style:normal}
+.rc img{position:absolute;bottom:14%;left:50%;width:115%;height:135%;object-fit:contain;object-position:50% 100%;translate:-50% 0;filter:brightness(.88) sepia(.12) drop-shadow(0 .15cqw .05cqw rgba(0,0,0,.85));z-index:1}
+.rc.full::before{content:'';position:absolute;left:4%;right:4%;bottom:4%;height:36%;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.78) 0%,rgba(0,0,0,.4) 42%,transparent 70%);z-index:0;pointer-events:none}
+.rgrid.left .rc img,.rgrid.right .rc img{width:150%;height:170%}.rgrid.left .rc img{transform:skewX(41deg)}.rgrid.right .rc img{transform:skewX(-41deg)}
+.rgrid.front .rc img{width:110%;height:200%}
+.rgrid.meL .rc img,.rgrid.meR .rc img{transform:rotateX(-38deg);transform-origin:50% 100%;height:120%}
+.rc.lk img{filter:grayscale(1) brightness(.6)}.rc b{position:absolute;top:0;right:0;font-size:1.2cqw;color:#f66}
+button.rc{pointer-events:auto;cursor:pointer}button.rc:disabled{cursor:default}
+button.rc:not(:disabled):hover img,button.rc.sel img{filter:drop-shadow(0 0 .8cqw var(--lamp)) brightness(1.25)}
+.mlife{display:flex;gap:.3cqw;background:#050805;border:.2cqw solid #3a3a30;padding:.3cqw .5cqw;border-radius:.3cqw}
+.mlife i{width:1.1cqw;height:1.7cqw;background:#13240f;border:.12cqw solid #2c4a24}.mlife i.on{background:#7dff8a;box-shadow:0 0 .6cqw #7dff8a}
+.ritems{display:flex;gap:.3cqw;flex-wrap:wrap;justify-content:center}.ritems img{width:2.6cqw;height:2.6cqw;object-fit:contain;filter:drop-shadow(0 .2cqw 0 #000)}.ritems img.lk{opacity:.4;filter:grayscale(1)}
+.rbtn{pointer-events:auto;font-size:1.4cqw;padding:.3cqw .9cqw;min-height:0}
+.rtop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:2cqw;padding:.8cqw 2cqw;background:linear-gradient(rgba(0,0,0,.8),transparent);z-index:5}
+.rtop b{flex:1;font-family:'Pixelify Sans',sans-serif;font-size:2.2cqw;color:var(--lamp)}.rtop span{font-size:2cqw}
+.rmid{position:absolute;left:50%;top:9%;translate:-50% 0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:.6cqw;text-shadow:0 .2cqw 0 #000,0 0 1cqw #000}
+.rvoce{position:absolute;left:50%;top:40%;translate:-50% -50%;font-family:'Pixelify Sans',sans-serif;font-size:9cqw;color:#ff3b30;text-shadow:0 0 2cqw #f00,0 .4cqw 0 #000;z-index:7;animation:rvoce .5s infinite alternate;pointer-events:none}
+@keyframes rvoce{to{opacity:.55;scale:1.06}}
+.rme{position:absolute;left:0;right:0;bottom:0;height:30%;z-index:6;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+.rme>*{pointer-events:auto}
+.rpaws{position:absolute;bottom:-6%;left:50%;translate:-50% 0;width:38%;pointer-events:none!important;opacity:.95;bottom:-12%}
+.rgun{position:absolute;bottom:-14%;left:52%;height:175%;transform-origin:50% 100%;pointer-events:none!important;animation:rgun .35s}
+@keyframes rgun{from{translate:0 40%}to{translate:0 0}}
+.rmine{position:absolute;left:1.5%;bottom:2.5%;display:flex;flex-direction:column;align-items:flex-start;gap:.5cqw;margin-bottom:1cqw;background:rgba(0,0,0,.6);padding:.6cqw 1.2cqw;border-radius:.6cqw;border:.2cqw solid transparent}
+.rme.turn .rmine{box-shadow:0 0 1.6cqw rgba(242,201,76,.6);border-color:var(--lamp)}
+.rmname{font-family:'Pixelify Sans',sans-serif;font-size:1.6cqw;display:flex;gap:.8cqw;align-items:center}
+.ritems.mine .slot{width:4.6cqw;height:4.6cqw}
+.rself{position:absolute;bottom:6%;left:50%;translate:-50% 0;font-size:1.7cqw}
+.rtip{position:absolute;left:50%;bottom:32%;translate:-50% 0;z-index:8}
+.ragain{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:8}
+#mpGame{background:#000}
+#endBox{position:absolute;inset:0;z-index:45;display:none;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(60,50,20,.35),rgba(0,0,0,.96) 70%)}
+#endBox.on{display:grid;animation:up .6s ease-out}
+.eb{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;text-align:center;max-width:70cqw}
+.eb h1{font-family:'Pixelify Sans',sans-serif;font-size:4.2cqw;color:var(--lamp);margin:0;text-shadow:0 .4cqw 0 #000,0 0 2cqw rgba(242,201,76,.35)}
+.ebk{margin:0;font-size:1.6cqw;opacity:.7}
+.ebs{display:grid;grid-template-columns:1fr 1fr;gap:.5cqw 3cqw;margin:1cqw 0;min-width:44cqw}
+.ebs div{display:flex;justify-content:space-between;gap:2cqw;border-bottom:.15cqw solid rgba(242,201,76,.2);padding:.3cqw 0;font-size:1.6cqw}
+.ebs b{color:var(--lamp)}
+.ebh{margin:0;font-size:1.5cqw;font-style:italic;opacity:.85}
+.ebb{display:flex;gap:1.5cqw;margin-top:1cqw}
+.bic{height:1.5em;width:auto;vertical-align:middle;margin-right:.35em;image-rendering:pixelated;filter:drop-shadow(0 .1em 0 #000)}
+.muteic{height:2.2cqw;width:auto;vertical-align:middle;image-rendering:pixelated}#mute{padding:.2cqw .5cqw}#mute.off{text-decoration:none}
+.moreic{height:2cqw;width:auto;image-rendering:pixelated}.rotic{display:block;width:90px;height:90px;margin:0 auto 12px;image-rendering:pixelated}
+.mstic{height:2.2cqw;width:auto;vertical-align:middle;margin-left:.3cqw;image-rendering:pixelated;filter:drop-shadow(0 .15cqw 0 #000)}
+.rc .qic{position:absolute!important;width:60%!important;height:60%!important;left:20%!important;bottom:5%!important;translate:0 0!important;transform:none!important;filter:none!important}
+.almaic{height:1.9cqw;width:auto;image-rendering:pixelated;filter:drop-shadow(0 .1cqw 0 #000)}#alma{gap:.1cqw;align-items:center}.bigx{display:flex;justify-content:center;gap:.4cqw;margin:1cqw 0}.bigx .almaic{height:4cqw}
+.rflash{position:absolute;top:30%;left:50%;width:60%;translate:-50% -50%;animation:rfl .5s forwards;pointer-events:none;z-index:2}@keyframes rfl{from{opacity:1;scale:.6}to{opacity:0;scale:1.3}}
 #tag{position:absolute;left:8.6cqw;bottom:1.1cqw;translate:-50% 0;z-index:6;background:linear-gradient(#f6d77a,#b8892c);color:#2a1a05;border:.2cqw solid #5a3d0c;border-radius:.8cqw;padding:.1cqw .9cqw;font-family:'Pixelify Sans',sans-serif;font-size:1.3cqw;box-shadow:0 .25cqw 0 #000;white-space:nowrap;max-width:14cqw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #tag:empty{display:none}
 #bName{position:absolute;left:1.4cqw;top:1.4cqw;font-size:1.6cqw}
@@ -297,7 +370,7 @@ body,#stage{font-family:'VT323','Pixelify Sans',"Noto Sans SC","Noto Sans KR","N
 </style>
 </head>
 <body>
-<div id="rot" class="show"><div><span>↻</span>Gire o celular para jogar deitado.<br><button class="btn" id="rotok" style="margin-top:18px;font-size:16px">Jogar assim mesmo</button></div></div>
+<div id="rot" class="show"><div><img class="rotic" src="assets/ui_girar.webp" alt="">Gire o celular para jogar deitado.<br><button class="btn" id="rotok" style="margin-top:18px;font-size:16px">Jogar assim mesmo</button></div></div>
 <div id="stage">
   <img id="bg" class="layer kb" alt="">
   <img id="enemy" alt="">
@@ -319,7 +392,6 @@ body,#stage{font-family:'VT323','Pixelify Sans',"Noto Sans SC","Noto Sans KR","N
     </div>
     <img id="orelha" alt="">
     <div id="tag"></div>
-    <div id="thought"></div>
     <div id="pPlate"><b>Orelha</b><div class="hp" id="pHp"></div><div id="almaw"><small>alma</small><div id="alma"></div></div></div>
     <div id="pItems"></div>
     <div id="tip"></div>
@@ -329,6 +401,7 @@ body,#stage{font-family:'VT323','Pixelify Sans',"Noto Sans SC","Noto Sans KR","N
       <div class="waitlbl">Vez do réu…</div>
     </div>
   </div>
+  <div id="thought"></div>
   <div id="title" class="layer">
     <div id="bulbhide"></div><div id="beam"></div>
     <img id="logo" src="assets/ui_logo.webp" alt="Cachorro Orelha: O Último Latido">
@@ -337,19 +410,19 @@ body,#stage{font-family:'VT323','Pixelify Sans',"Noto Sans SC","Noto Sans KR","N
       <button class="btn" id="bNew">Novo jogo</button>
       <button class="btn" id="bCont">Continuar</button>
       <a class="btn" id="bTrailer" href="trailer.html">Trailer</a>
-      <button class="btn" id="bAch">🏆 Conquistas</button>
-      <button class="btn" id="bMP">👥 Multiplayer</button>
-      <button class="btn" id="bCred">📜 Créditos</button>
+      <button class="btn" id="bAch">Conquistas</button>
+      <button class="btn" id="bMP">Multiplayer</button>
+      <button class="btn" id="bCred">Créditos</button>
     </div>
     <div id="credit">Criado por Kirk</div>
     <button class="btn" id="fs">Tela cheia</button>
-    <button class="btn" id="bLang">🌐 Idioma</button>
-    <button class="btn" id="bName">👤</button>
+    <button class="btn" id="bLang">Idioma</button>
+    <button class="btn" id="bName"></button>
   </div>
-  <button class="btn" id="mute" aria-label="Som">♪</button>
+  <button class="btn" id="mute" aria-label="Som"><img class="muteic" src="assets/ui_som_on.webp" alt=""></button>
   <div id="flash" class="layer"></div>
   <div id="black" class="layer"></div>
-  <div id="dlg"><img id="face" alt=""><div id="who"></div><div id="txt"></div><div id="more">▼</div></div>
+  <div id="dlg"><img id="face" alt=""><div id="who"></div><div id="txt"></div><div id="more"><img class="moreic" src="assets/ui_continuar.webp" alt=""></div></div>
   <div id="choices"></div>
   <div id="mpGame"></div>
   <div id="mpBox"></div>
@@ -517,7 +590,8 @@ function flyAt(el,cls,html,dx=0,dy=0){const r=el.getBoundingClientRect(),R=stage
 function dmgPop(t,n,heal){flyAt(t==='p'?$('orelha'):$('enemy'),'dmg'+(heal?' heal':''),(heal?'+':'-')+n,-2,0)}
 function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function black(on){$('black').classList.toggle('on',on);return sleep(800)}
-function bigText(t,small){return new Promise(res=>{const c=$('center-text');c.innerHTML='';const d=document.createElement('div');d.textContent=TR(t);if(small){const s=document.createElement('small');s.textContent=TR(small);d.appendChild(s)}c.appendChild(d);c.classList.add('on');const go=()=>{c.classList.remove('on');c.onclick=null;res()};setTimeout(()=>{c.onclick=go},500)})}
+function almaHtml(){return Array.from({length:CORR_LIMIT},(_,i)=>`<img class="almaic" src="${A(S.corr>=i+1?'ui_alma_cheia':S.corr>=i+.5?'ui_alma_meia':'ui_alma_vazia')}" alt="">`).join('')}
+function bigText(t,small,extra){return new Promise(res=>{const c=$('center-text');c.innerHTML='';const d=document.createElement('div');d.textContent=TR(t);if(extra){const e=document.createElement('div');e.className='bigx';e.innerHTML=extra;d.appendChild(e)}if(small){const s=document.createElement('small');s.textContent=TR(small);d.appendChild(s)}c.appendChild(d);c.classList.add('on');const go=()=>{c.classList.remove('on');c.onclick=null;res()};setTimeout(()=>{c.onclick=go},500)})}
 
 const O=(t)=>({who:'ORELHA',t,think:1});
 const B=(t,face='aba_desinteresse')=>({who:'SURI',t,face});
@@ -582,8 +656,8 @@ const UI={};
 function mkSide(hp,items){return{hp,max:hp,items:items||[],shield:0,dbl:0,collar:0,noItems:0,q:[]}}
 function phase(){return F&&F.tut?1:phaseNow()}
 async function addCorr(d){const o=S.corr;S.corr=Math.max(0,Math.round((o+d)*2)/2);save();if(F)render();
- if(o<4&&S.corr>=4){msg('⚠ A alma do Orelha está rachando (4 de 6).');await thought('Algo rachou dentro de mim.',true,2200)}
- else if(o<5&&S.corr>=5){msg('⚠ Mais um item roubado e talvez não tenha volta (5 de 6).');await thought('Eu tô virando um deles?',true,2200)}}
+ if(o<4&&S.corr>=4){msg('A alma do Orelha está rachando (4 de 6).');await thought('Algo rachou dentro de mim.',true,2200)}
+ else if(o<5&&S.corr>=5){msg('Mais um item roubado e talvez não tenha volta (5 de 6).');await thought('Eu tô virando um deles?',true,2200)}}
 function topUse(){const t=Object.entries(S.uses).sort((a,b)=>b[1]-a[1])[0];return t&&t[0]}
 function setOrelha(e){if(F&&!F.tut&&phase()>=4)unlock('proximo');$('orelha').src=A('orelha_f'+phase()+'_'+e);$('orelha').classList.toggle('cold',phase()>=4)}
 const IMGOK={};function hasImg(n){if(n in IMGOK)return IMGOK[n];IMGOK[n]=false;const i=new Image();i.onload=()=>IMGOK[n]=true;i.src=A(n);return false}
@@ -594,16 +668,16 @@ function render(){
  renderHp($('eHp'),F.e);renderHp($('pHp'),F.p);
  $('eName').textContent=TR(F.boss.n);
  $('eItems').innerHTML=F.e.items.map((i,k)=>`<div class="slot${k>=(F.eShown||0)?' pop':''}" data-k="${k}" title="${ITEMS[i].n}"><img src="${A(IMG[i])}" alt="${ITEMS[i].n}"></div>`).join('');
- $('eItems').innerHTML+=F.e.q.map(q=>`<div class="slot locked"><img src="${A(IMG[q.it])}" alt=""><b>🔒${q.r}</b></div>`).join('');
+ $('eItems').innerHTML+=F.e.q.map(q=>`<div class="slot locked"><img src="${A(IMG[q.it])}" alt=""><b>${q.r}</b></div>`).join('');
  F.eShown=F.e.items.length;const pi=$('pItems');pi.innerHTML='';const pShown=F.pShown||0;F.pShown=F.p.items.length;
  F.p.items.forEach((it,k)=>{const b=document.createElement('button');b.className='slot'+(ITEMS[it].x?' stolen':'')+(k===sel?' sel':'')+(k>=pShown?' pop':'');b.setAttribute('aria-label',ITEMS[it].n);b.innerHTML=`<img src="${A(IMG[it])}" alt="">`;b.onclick=()=>clickItem(k);pi.appendChild(b)});
- F.p.q.forEach(q=>{const d=document.createElement('div');d.className='slot locked';d.innerHTML=`<img src="${A(IMG[q.it])}" alt=""><b>🔒${q.r}</b>`;pi.appendChild(d)});
+ F.p.q.forEach(q=>{const d=document.createElement('div');d.className='slot locked';d.innerHTML=`<img src="${A(IMG[q.it])}" alt=""><b>${q.r}</b>`;pi.appendChild(d)});
  const sh=$('shells');sh.innerHTML=F.shells.map((s,k)=>{const kn=F.pk[k];const nx=k===0?' nx':'';return kn?`<span class="cap${nx} ${kn==='L'?'v':'z'}"><img src="${A(kn==='L'?'ui_capsula_viva':'ui_capsula_vazia')}" alt="${kn==='L'?'viva':'vazia'}"><b>${L(kn==='L'?'VIVA':'VAZIA')}</b></span>`:`<span class="cap${nx}"><div class="unk"></div></span>`}).join('');
  const nk=F.pk[0];$('next').className=nk?(nk==='L'?'on v':'on z'):'';$('next').textContent=nk?L(nk==='L'?'PRÓXIMA: VIVA':'PRÓXIMA: VAZIA'):'';
  
- $('info').textContent=`${L('Tambor')}: ${F.shells.length} · ${L('carregadas')} ${F.liveKnown} ${L('vivas')} / ${F.blankKnown} ${L('vazias')}`+(F.p.dbl?' · '+L('Peito ativo (2 de dano)'):'')+(F.p.shield?' · '+L('Bigode de Aço ativo'):'');
+ $('info').textContent=(F.liveKnown==null?'':`${L('Tambor')}: ${F.shells.length} · ${L('carregadas')} ${F.liveKnown} ${L('vivas')} / ${F.blankKnown} ${L('vazias')}`)+(F.p.dbl?' · '+L('Peito ativo (2 de dano)'):'')+(F.p.shield?' · '+L('Bigode de Aço ativo'):'');
  $('almaw').style.display=F.tut?'none':'flex';
- $('alma').innerHTML=Array.from({length:CORR_LIMIT},(_,i)=>`<i class="${S.corr>=i+1?'on':S.corr>=i+.5?'half':''}"></i>`).join('');
+ $('alma').innerHTML=almaHtml();
  $('orelha').style.borderColor=S.corr>=5?'#8a1c16':S.corr>=3?'#6a4214':'#1f1f1a';
  const my=F.turn==='p'&&!F.busy;
  $('shootE').disabled=!my||!!F.p.collar;$('shootP').disabled=!my;$('actions').classList.toggle('wait',!my);
@@ -883,79 +957,80 @@ function smartTarget(kn){
  return opp>=self?'p':'e'}
 /* ---------- conquistas ---------- */
 const ACH=[
- ['tutorial','🐾','Primeiro Latido','Complete o tutorial contra a Suri.','prog'],
- ['adolfao','⚖️','Primeiro Julgamento','Derrote Adolfão Bigode.','prog'],
- ['nove','🪦','Nove a Menos','Derrote os nove réus.','prog'],
- ['juncao','🌑','O Último Julgamento','Derrote A Junção pela primeira vez.','prog'],
- ['porta','🚪','Escolhas','Descubra o final secreto da porta da esquerda.','prog'],
- ['finalA','🌤️','Ainda Existe Bondade','Consiga o Final A: O Descanso.','prog'],
- ['finalB','👑','O Novo Juiz','Consiga o Final B: O Novo Juiz.','prog'],
- ['ciclo','🔄','O Ciclo Continua','Termine o jogo e comece uma nova campanha.','prog'],
- ['mira','🎯','Mira Perfeita','Vença uma partida sem receber nenhum dano.','skill'],
- ['patas','❤️','Quatro Patas','Derrote um réu terminando com todas as suas vidas.','skill'],
- ['fio','💀','Por Um Fio','Derrote um réu com apenas 1 vida restante.','skill'],
- ['semosso','🦴','Não Preciso Disso','Vença uma partida sem usar nenhum Osso Sagrado.','skill'],
- ['semtruque','🃏','Sem Truques','Vença uma partida sem usar nenhum item.','skill'],
- ['calc','🧠','Calculista','Ganhe três turnos extras na mesma partida.','skill'],
- ['coragem','🔫','Coragem ou Burrice?','Atire em si mesmo sem conhecer a cápsula e sobreviva três vezes na mesma campanha.','skill'],
- ['execucao','⚡','Execução Impecável','Derrote um réu com dois tiros seguidos que causem dano.','skill'],
- ['olho','👁️','Olho Clínico','Revele uma cápsula viva com o Olho da Deusa e acerte o réu com ela.','item'],
- ['reversao','📢','Reversão','Transforme uma cápsula vazia em viva com o Latido do Juízo.','item'],
- ['coleira','⛓️','Coleira de Passeio','Faça um réu atirar em si mesmo usando a Coleira da Raiva.','item'],
- ['confisco','📕','Confisco Reverso','Roube um item de um réu com o Livro Vermelho Mini.','item'],
- ['naoeseu','🏝️','Não É Seu','Tranque um item do réu com a Ilha Particular.','item'],
- ['prematura','🚀','Explosão Prematura','Faça o foguete do Kimzinho explodir na cara dele.','item'],
- ['tunel','🕳️','Túnel Sem Fim','Descarte três cápsulas com o Túnel Infinito em uma campanha.','item'],
- ['arsenal','🧰','Arsenal Completo','Use pelo menos uma vez cada item roubado.','item'],
- ['bigode','🥸','Bigode Impecável','Derrote o Adolfão sem que ele cause dano em você.','boss'],
- ['lista','📋','Todo Mundo Está na Lista','Faça o Stalino usar o Bigode de Aço e derrote ele depois.','boss'],
- ['popular','🚩','Confisco Popular','Roube um item da Maozinha com o próprio Livro Vermelho Mini.','boss'],
- ['plateia','👏','Cadê a Plateia?','Derrote o Benito sem usar nenhum item roubado.','boss'],
- ['esconderijo','🪤','Não Existe Esconderijo','Derrote o Saddam depois que ele usar os dois Buracos Misteriosos.','boss'],
- ['assino','✍️','Não Assino Nada','Recuse todos os tratos do Jeffrey em uma partida.','boss'],
- ['brinquedo','🧸','Brinquedo Perigoso','Vença o Kimzinho depois que ele se machucar com o próprio foguete.','boss'],
- ['negocios','💼','Negócios São Negócios','Derrote o Pablo sem que a coleira dele te obrigue a atirar.','boss'],
- ['fita','📼','Acabou a Fita','Derrote o Osama depois que ele descartar três cápsulas com o túnel.','boss'],
- ['imaculada','🕊️','Alma Imaculada','Termine a campanha com 0 de corrupção.','moral'],
- ['sacrificio','🩸','Um Pequeno Sacrifício','Termine a campanha com exatamente 3 de corrupção.','moral'],
- ['semvolta','🖤','Não Há Mais Volta','Termine a campanha com 6 ou mais de corrupção.','moral'],
- ['pecado','🔥','Pecado Capital','Use 10 itens roubados em uma única partida.','moral'],
- ['tentacao','🤝','Tentação','Aceite o trato do Jeffrey.','moral'],
- ['resistencia','🛡️','Resistência','Termine a campanha sem aceitar nenhum trato do Jeffrey.','moral'],
- ['cachorro','🐕','Apenas um Cachorro','Consiga o Final A sem usar nenhum item roubado.','moral'],
- ['proximo','🪞','O Próximo da Lista','Chegue à fase 4 do Orelha.','moral'],
- ['lembro','🍚','Eu Lembro de Você','Consiga o Final A sem usar itens roubados e sem cair nenhuma vez.','secret'],
- ['ciclonunca','♾️','O Ciclo Nunca Termina','Consiga o Final B depois de usar todos os itens roubados.','secret'],
- ['primeiro','🐈‍⬛','O Primeiro Cachorro','Descubra o segredo do vira-lata preto.','secret'],
- ['arroz','🥣','Ainda Tem Arroz?','Descubra uma lembrança especial da Dona Cida depois do último julgamento.','secret'],
- ['milhao','🍀','Um em Um Milhão','Vença a campanha no Perfeito com a semente extraordinária.','secret'],
- ['finalC','🐕‍🦺','Então Eu Não Fui o Primeiro','Consiga o Final C: O Primeiro Cachorro.','secret'],
- ['finalD','📜','A Dívida Eterna','Consiga o Final D: A Dívida Eterna.','secret'],
- ['finalE','📦','A Última Recusa','Consiga o Final E: A Última Recusa.','secret'],
- ['finalF','❓','O Cachorro Sem Nome','Consiga o Final F: O Cachorro Sem Nome.','secret'],
- ['patas9','🐾','Rastro','Encontre as nove marcas de pata escondidas nas arenas.','secret'],
- ['voltou','🌙','Você Voltou?','Veja todos os finais do jogo.','secret'],
- ['d0','🥉','Aprendendo a Jogar','Termine a campanha no Fácil.','diff'],
- ['d1','🥈','Cachorro Esperto','Termine a campanha no Médio.','diff'],
- ['d2','🥇','Caçador de Réus','Termine a campanha no Difícil.','diff'],
- ['d3','🏅','Sem Medo','Termine a campanha no Muito difícil.','diff'],
- ['d4','💎','Impossível?','Termine a campanha no Impossível.','diff'],
- ['d5','🌌','Além da Probabilidade','Termine a campanha no Perfeito.','diff']
+ ['tutorial','aba_sorriso','Primeiro Latido','Complete o tutorial contra a Suri.','prog'],
+ ['adolfao','adolfao_derrotado','Primeiro Julgamento','Derrote Adolfão Bigode.','prog'],
+ ['nove','mp_cinzas','Nove a Menos','Derrote os nove réus.','prog'],
+ ['juncao','juncao_derrotado','O Último Julgamento','Derrote A Junção pela primeira vez.','prog'],
+ ['porta','cena_limbo','Escolhas','Descubra o final secreto da porta da esquerda.','prog'],
+ ['finalA','cs11','Ainda Existe Bondade','Consiga o Final A: O Descanso.','prog'],
+ ['finalB','cs10','O Novo Juiz','Consiga o Final B: O Novo Juiz.','prog'],
+ ['ciclo','cs01','O Ciclo Continua','Termine o jogo e comece uma nova campanha.','prog'],
+ ['mira','item_olho','Mira Perfeita','Vença uma partida sem receber nenhum dano.','skill'],
+ ['patas','ui_vida','Quatro Patas','Derrote um réu terminando com todas as suas vidas.','skill'],
+ ['fio','ui_vida_perdida','Por Um Fio','Derrote um réu com apenas 1 vida restante.','skill'],
+ ['semosso','item_osso','Não Preciso Disso','Vença uma partida sem usar nenhum Osso Sagrado.','skill'],
+ ['semtruque','ui_revolver','Sem Truques','Vença uma partida sem usar nenhum item.','skill'],
+ ['calc','item_pente','Calculista','Ganhe três turnos extras na mesma partida.','skill'],
+ ['coragem','orelha_f1_si_mesmo','Coragem ou Burrice?','Atire em si mesmo sem conhecer a cápsula e sobreviva três vezes na mesma campanha.','skill'],
+ ['execucao','ui_capsula_viva','Execução Impecável','Derrote um réu com dois tiros seguidos que causem dano.','skill'],
+ ['olho','item_olho','Olho Clínico','Revele uma cápsula viva com o Olho da Deusa e acerte o réu com ela.','item'],
+ ['reversao','item_latido','Reversão','Transforme uma cápsula vazia em viva com o Latido do Juízo.','item'],
+ ['coleira','item_coleira','Coleira de Passeio','Faça um réu atirar em si mesmo usando a Coleira da Raiva.','item'],
+ ['confisco','item_livro','Confisco Reverso','Roube um item de um réu com o Livro Vermelho Mini.','item'],
+ ['naoeseu','item_ilha','Não É Seu','Tranque um item do réu com a Ilha Particular.','item'],
+ ['prematura','item_foguete','Explosão Prematura','Faça o foguete do Kimzinho explodir na cara dele.','item'],
+ ['tunel','item_tunel','Túnel Sem Fim','Descarte três cápsulas com o Túnel Infinito em uma campanha.','item'],
+ ['arsenal','item_coroa','Arsenal Completo','Use pelo menos uma vez cada item roubado.','item'],
+ ['bigode','adolfao_neutro','Bigode Impecável','Derrote o Adolfão sem que ele cause dano em você.','boss'],
+ ['lista','stalino_neutro','Todo Mundo Está na Lista','Faça o Stalino usar o Bigode de Aço e derrote ele depois.','boss'],
+ ['popular','maozinha_neutro','Confisco Popular','Roube um item da Maozinha com o próprio Livro Vermelho Mini.','boss'],
+ ['plateia','benito_neutro','Cadê a Plateia?','Derrote o Benito sem usar nenhum item roubado.','boss'],
+ ['esconderijo','saddam_neutro','Não Existe Esconderijo','Derrote o Saddam depois que ele usar os dois Buracos Misteriosos.','boss'],
+ ['assino','jeffrey_neutro','Não Assino Nada','Recuse todos os tratos do Jeffrey em uma partida.','boss'],
+ ['brinquedo','kimzinho_neutro','Brinquedo Perigoso','Vença o Kimzinho depois que ele se machucar com o próprio foguete.','boss'],
+ ['negocios','pablo_neutro','Negócios São Negócios','Derrote o Pablo sem que a coleira dele te obrigue a atirar.','boss'],
+ ['fita','osama_neutro','Acabou a Fita','Derrote o Osama depois que ele descartar três cápsulas com o túnel.','boss'],
+ ['imaculada','orelha_f1_vitoria','Alma Imaculada','Termine a campanha com 0 de corrupção.','moral'],
+ ['sacrificio','orelha_f2_neutro','Um Pequeno Sacrifício','Termine a campanha com exatamente 3 de corrupção.','moral'],
+ ['semvolta','orelha_f4_neutro','Não Há Mais Volta','Termine a campanha com 6 ou mais de corrupção.','moral'],
+ ['pecado','item_peito','Pecado Capital','Use 10 itens roubados em uma única partida.','moral'],
+ ['tentacao','jeffrey_atirando','Tentação','Aceite o trato do Jeffrey.','moral'],
+ ['resistencia','item_bigode_aco','Resistência','Termine a campanha sem aceitar nenhum trato do Jeffrey.','moral'],
+ ['cachorro','orelha_f1_sorriso','Apenas um Cachorro','Consiga o Final A sem usar nenhum item roubado.','moral'],
+ ['proximo','orelha_f4_tenso','O Próximo da Lista','Chegue à fase 4 do Orelha.','moral'],
+ ['lembro','dona_cida_sorriso','Eu Lembro de Você','Consiga o Final A sem usar itens roubados e sem cair nenhuma vez.','secret'],
+ ['ciclonunca','cs24','O Ciclo Nunca Termina','Consiga o Final B depois de usar todos os itens roubados.','secret'],
+ ['primeiro','ui_cao_preto','O Primeiro Cachorro','Descubra o segredo do vira-lata preto.','secret'],
+ ['arroz','ee_caixa','Ainda Tem Arroz?','Descubra uma lembrança especial da Dona Cida depois do último julgamento.','secret'],
+ ['milhao','ui_capsula_estranha','Um em Um Milhão','Vença a campanha no Perfeito com a semente extraordinária.','secret'],
+ ['finalC','cs18','Então Eu Não Fui o Primeiro','Consiga o Final C: O Primeiro Cachorro.','secret'],
+ ['finalD','cs20','A Dívida Eterna','Consiga o Final D: A Dívida Eterna.','secret'],
+ ['finalE','cs22','A Última Recusa','Consiga o Final E: A Última Recusa.','secret'],
+ ['finalF','cs23','O Cachorro Sem Nome','Consiga o Final F: O Cachorro Sem Nome.','secret'],
+ ['patas9','ui_pata','Rastro','Encontre as nove marcas de pata escondidas nas arenas.','secret'],
+ ['voltou','cs26','Você Voltou?','Veja todos os finais do jogo.','secret'],
+ ['d0','ui_capsula_vazia','Aprendendo a Jogar','Termine a campanha no Fácil.','diff'],
+ ['d1','ui_capsula_viva','Cachorro Esperto','Termine a campanha no Médio.','diff'],
+ ['d2','ui_revolver','Caçador de Réus','Termine a campanha no Difícil.','diff'],
+ ['d3','orelha_f3_tenso','Sem Medo','Termine a campanha no Muito difícil.','diff'],
+ ['d4','orelha_f4_vitoria','Impossível?','Termine a campanha no Impossível.','diff'],
+ ['d5','juncao_atirando','Além da Probabilidade','Termine a campanha no Perfeito.','diff']
 ];
+ACH.forEach(a=>{a[1]='ach_'+a[0]});
 const ACH_CAT=[['all','Todas'],['prog','Progresso'],['skill','Habilidade'],['item','Itens'],['boss','Réus'],['moral','Corrupção'],['secret','Secretas'],['diff','Dificuldade']];
 let ACHS={};try{ACHS=JSON.parse(localStorage.getItem('orelha_ach')||'{}')}catch(e){}
 const achQ=[];let achBusy=false;
 function unlock(id){if(ACHS[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;ACHS[id]=Date.now();try{localStorage.setItem('orelha_ach',JSON.stringify(ACHS))}catch(e){}achQ.push(a);achToast()}
 async function achToast(){if(achBusy)return;achBusy=true;const el=$('achToast');
- while(achQ.length){const a=achQ.shift();el.innerHTML=`<span class="ai">${a[1]}</span><span><small>${esc(TR('Conquista desbloqueada'))}</small><b>${esc(TR(a[2]))}</b>${esc(TR(a[3]))}</span>`;el.classList.add('on');snd('item');await new Promise(r=>setTimeout(r,3400));el.classList.remove('on');await new Promise(r=>setTimeout(r,400))}
+ while(achQ.length){const a=achQ.shift();el.innerHTML=`<img class="ai" src="${A(a[1])}" alt=""><span><small><img class="bic" src="${A('ui_trofeu')}" alt="">${esc(TR('Conquista desbloqueada'))}</small><b>${esc(TR(a[2]))}</b>${esc(TR(a[3]))}</span>`;el.classList.add('on');snd('item');await new Promise(r=>setTimeout(r,3400));el.classList.remove('on');await new Promise(r=>setTimeout(r,400))}
  achBusy=false}
 function achScreen(cat){const box=$('achBox');cat=cat||'all';
  const n=ACH.filter(a=>ACHS[a[0]]).length;
  const list=ACH.filter(a=>cat==='all'||a[4]===cat);
  box.innerHTML=`<div class="ah"><b>${esc(TR('Conquistas'))}</b><span>${n} / ${ACH.length} · ${Math.round(n/ACH.length*100)}%</span><button class="btn" id="achX">${esc(TR('Voltar'))}</button></div>
- <div class="atabs">${ACH_CAT.map(c=>`<button class="btn${c[0]===cat?' red':''}" data-c="${c[0]}">${esc(TR(c[1]))}</button>`).join('')}</div>
+ <div class="atabs">${ACH_CAT.map(c=>`<button class="btn${c[0]===cat?' red':''}" data-c="${c[0]}">${c[0]==='all'?'':`<img class="bic" src="${A('cat_'+c[0])}" alt="">`}${esc(TR(c[1]))}</button>`).join('')}</div>
  <div class="alist">${list.map(a=>{const got=ACHS[a[0]],sec=a[4]==='secret'&&!got;
-  return `<div class="ach${got?' got':''}"><span class="ai">${sec?'❔':a[1]}</span><span><b>${sec?'???':esc(TR(a[2]))}</b><small>${sec?esc(TR('Condição desconhecida.')):esc(TR(a[3]))}</small><i>${got?esc(TR('Desbloqueada em'))+' '+new Date(got).toLocaleDateString(LANG==='pt'||DOG?'pt-BR':LANG):esc(TR('Bloqueada'))}</i></span></div>`}).join('')}</div>`;
+  return `<div class="ach${got?' got':''}"><img class="ai" src="${A(sec?'ui_cadeado':a[1])}" alt=""><span><b>${sec?'???':esc(TR(a[2]))}</b><small>${sec?esc(TR('Condição desconhecida.')):esc(TR(a[3]))}</small><i>${got?esc(TR('Desbloqueada em'))+' '+new Date(got).toLocaleDateString(LANG==='pt'||DOG?'pt-BR':LANG):esc(TR('Bloqueada'))}</i></span></div>`}).join('')}</div>`;
  box.querySelectorAll('.atabs button').forEach(b=>b.onclick=()=>achScreen(b.dataset.c));
  $('achX').onclick=()=>$('achBox').classList.remove('on');box.classList.add('on')}
 /* estatísticas da campanha e da partida */
@@ -1176,12 +1251,12 @@ const END_TITLE={C:'FINAL C: O PRIMEIRO CACHORRO',D:'FINAL D: A DÍVIDA ETERNA',
 async function endingNew(k){
  playMusic(k==='C'||k==='E'?'final_a':'final_b');
  await scene(endScene(k));campaignEnd(k);
- await black(true);await bigText(END_TITLE[k],'Criado por Kirk');
+ await outro(k,END_TITLE[k]);
 }
 /* marcas de pata escondidas nas arenas */
 function placePaw(){const old=$('paw');if(old)old.remove();if(!F||F.tut||F.boss.id==='juncao')return;S.paws=S.paws||[];if(S.paws.includes(F.boss.id))return;
  const i=BOSSES.findIndex(b=>b.id===F.boss.id),x=[8,82,14,74,20,88,6,68,30][i]||10,y=[12,8,30,26,6,32,22,14,4][i]||10;
- const d=document.createElement(hasImg('ui_pata')?'img':'div');d.id='paw';if(d.tagName==='IMG')d.src=A('ui_pata');else d.textContent='🐾';
+ const d=document.createElement(hasImg('ui_pata')?'img':'div');d.id='paw';if(d.tagName==='IMG')d.src=A('ui_pata');else d.textContent='•';
  d.style.cssText=`position:absolute;left:${x}%;top:${y}%;width:3cqw;height:3cqw;font-size:2.2cqw;opacity:.28;z-index:2;cursor:pointer;image-rendering:pixelated`;
  d.onclick=ev=>{ev.stopPropagation();S.paws.push(F.boss.id);save();d.remove();if(S.paws.length>=9)unlock('patas9');snd('item');msg(`Marca de pata encontrada: ${S.paws.length}/9`)};
  $('stage').appendChild(d)}
@@ -1231,7 +1306,7 @@ const PROFILE_KEY='orelha_player_profile';
 function profile(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFILE_KEY))}catch(e){}
  if(!p||!p.playerId){p={playerId:'player_'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID().slice(0,8):Math.random().toString(16).slice(2,10)),nickname:'',createdAt:Date.now()};lsSet(PROFILE_KEY,JSON.stringify(p))}return p}
 function saveNick(n){const p=profile();p.nickname=String(n||'').replace(/[<>]/g,'').trim().slice(0,16).toUpperCase();lsSet(PROFILE_KEY,JSON.stringify(p));showNick();return p}
-function showNick(){const n=profile().nickname;$('tag').textContent=n;$('bName').textContent='👤 '+(n||TR('Seu apelido'))}
+function showNick(){const n=profile().nickname;$('tag').textContent=n;$('bName').innerHTML=`<img class="bic" src="${A('ui_apelido')}" alt="">`+esc(n||TR('Seu apelido'))}
 function nameScreen(){return new Promise(res=>{const box=$('achBox');const p=profile();
  box.innerHTML=`<div class="ah"><b>${esc(TR('Sua identidade'))}</b><span></span></div><div class="nm"><label for="nmIn">${esc(TR('Seu apelido'))}</label>
  <input id="nmIn" maxlength="16" autocomplete="off" value="${esc(p.nickname)}"><small id="nmC"></small><small>${esc(TR('Seu nome fica gravado na coleira do Orelha.'))} ${esc(TR('Identidade salva neste navegador'))} · ${esc(p.playerId)}</small>
@@ -1328,23 +1403,24 @@ function mpAct(from,a){const g=MP.g;if(!g||g.over||!a)return;const p=g.ps[g.turn
 function mpBroadcast(){const g=MP.g;if(!g)return;clearTimeout(MP.timer);
  const pub=Object.assign({},g,{shells:undefined,known:undefined,left:g.shells.length});
  g.ps.forEach(p=>{if(p.id!==MP.net.selfId)MP.net.send({t:'st',s:pub,k:g.known[p.id]},p.id)});
- MP.known=g.known[MP.net.selfId]||[];MP.view=pub;mpRender(pub);
+ MP.known=g.known[MP.net.selfId]||[];MP.view=pub;mpRender(pub);mpBotTurn();
  if(!g.over){const seq=g.seq;MP.timer=setTimeout(()=>{if(!MP.g||MP.g.seq!==seq||MP.g.over)return;const p=MP.g.ps[MP.g.turn];
   const foes=MP.g.ps.filter(x=>x.alive&&x!==p&&mpFoe(p,x));mpAct(p.id,{type:'shoot',tg:p.collar||!foes.length?p.id:pick(foes).id,seq,to:1})},60000)}}
 /* ---------- interface ---------- */
 function mpBox(html){const b=$('mpBox');b.innerHTML=html;b.classList.add('on');return b}
-function mpToast(t){const e=$('achToast');e.innerHTML=`<span class="ai">📡</span><span><b>${esc(t)}</b></span>`;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3000)}
+function mpToast(t){const e=$('achToast');e.innerHTML=`<span><b>${esc(t)}</b></span>`;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3000)}
 function mpMenu(){mpLeave();
  mpBox(`<div class="ah"><b>${esc(TR('Multiplayer'))}</b><span>${esc(TR('O julgamento agora é entre vocês.'))}</span><button class="btn" id="mpX">${esc(TR('Voltar'))}</button></div>
  <div class="mpc"><p>${esc(TR('Seu nome na coleira'))}: ${chTag(myCh(),mpMe().name)}</p>
  <button class="btn red" id="mpNew">${esc(TR('Criar sala'))}</button>
  <div class="mrow"><input id="mpCode" maxlength="8" placeholder="ORE-0000" autocomplete="off"><button class="btn" id="mpJoin">${esc(TR('Entrar'))}</button></div>
  <div class="mrow"><button class="btn" id="mpChs">${esc(TR('Escolher personagem'))}</button><button class="btn" id="mpHis">${esc(TR('Partidas'))}</button></div>
+ <div class="mrow"><button class="btn" id="mpT2"><img class="bic" src="${A('ui_treino')}" alt="">${esc(TR('Treino: 1 contra 1'))}</button><button class="btn" id="mpT4"><img class="bic" src="${A('ui_treino')}" alt="">${esc(TR('Treino: 4 jogadores'))}</button></div>
  <button class="btn" id="mpMan">${esc(TR('Sem sala online: códigos manuais'))}</button>
  <small>${esc(TR('Até 4 jogadores. As jogadas vão direto entre os navegadores; os servidores públicos só apresentam os jogadores.'))}</small></div>`);
  $('mpX').onclick=()=>{mpLeave();$('mpBox').classList.remove('on')};
  $('mpNew').onclick=()=>mpCreate();$('mpJoin').onclick=()=>mpJoin($('mpCode').value);$('mpCode').onkeydown=e=>{if(e.key==='Enter')mpJoin($('mpCode').value)};
- $('mpMan').onclick=mpManualMenu;$('mpChs').onclick=()=>mpChars();$('mpHis').onclick=mpHistView}
+ $('mpMan').onclick=mpManualMenu;$('mpChs').onclick=()=>mpChars();$('mpT2').onclick=()=>mpPractice(2);$('mpT4').onclick=()=>mpPractice(4);$('mpHis').onclick=mpHistView}
 async function mpCreate(){MP.host=true;MP.code=rndCode();MP.lobby=[{peer:'?',...mpMeL()}];mpLobbyView(TR('Conectando aos servidores públicos...'));
  try{MP.net=await netRoom(MP.code)}catch(e){mpLobbyView(TR('Não deu para abrir a sala online. Use os códigos manuais.'));return}
  MP.lobby[0].peer=MP.net.selfId;mpWire();mpLobbyView()}
@@ -1370,18 +1446,18 @@ function mpManualMenu(){mpLeave();
  $('mmGuest').onclick=()=>{MP.host=false;MP.net=netManual();mpWire();
   mpBox(`<div class="ah"><b>${esc(TR('Entrar com código manual'))}</b><span></span><button class="btn" id="mpX">${esc(TR('Voltar'))}</button></div>
   <div class="mpc"><label>${esc(TR('1. Cole o convite do anfitrião'))}</label><textarea id="mmIn"></textarea><button class="btn red" id="mmAns">${esc(TR('Gerar resposta'))}</button>
-  <label>${esc(TR('2. Mande esta resposta de volta para o anfitrião'))}</label><textarea id="mmOut" readonly></textarea><button class="btn" id="mmCp">${esc(TR('Copiar'))}</button></div>`);
+  <label>${esc(TR('2. Mande esta resposta de volta para o anfitrião'))}</label><textarea id="mmOut" readonly></textarea><button class="btn" id="mmCp"><img class="bic" src="${A('ui_copiar')}" alt="">${esc(TR('Copiar'))}</button></div>`);
   $('mpX').onclick=mpMenu;$('mmCp').onclick=()=>{$('mmOut').select();try{navigator.clipboard.writeText($('mmOut').value)}catch(e){}};
   $('mmAns').onclick=async()=>{try{$('mmOut').value=await MP.net.answer($('mmIn').value)}catch(e){$('mmOut').value=TR('Convite inválido.')}}}}
 async function mpManualHost(){const inv=await MP.net.invite();
  mpBox(`<div class="ah"><b>${esc(TR('Convite manual'))}</b><span>${MP.lobby.length} / 4</span><button class="btn" id="mpX">${esc(TR('Voltar'))}</button></div>
- <div class="mpc"><label>${esc(TR('1. Mande este convite para um jogador'))}</label><textarea id="mmOut" readonly>${esc(inv.code)}</textarea><button class="btn" id="mmCp">${esc(TR('Copiar'))}</button>
+ <div class="mpc"><label>${esc(TR('1. Mande este convite para um jogador'))}</label><textarea id="mmOut" readonly>${esc(inv.code)}</textarea><button class="btn" id="mmCp"><img class="bic" src="${A('ui_copiar')}" alt="">${esc(TR('Copiar'))}</button>
  <label>${esc(TR('2. Cole aqui a resposta dele'))}</label><textarea id="mmIn"></textarea><button class="btn red" id="mmOk">${esc(TR('Conectar'))}</button>
  <button class="btn" id="mmLob">${esc(TR('Ir para a sala'))}</button></div>`);
  $('mpX').onclick=mpMenu;$('mmCp').onclick=()=>{$('mmOut').select();try{navigator.clipboard.writeText(inv.code)}catch(e){}};
  $('mmOk').onclick=async()=>{try{await inv.accept($('mmIn').value)}catch(e){$('mmIn').value=TR('Resposta inválida.')}};
  $('mmLob').onclick=()=>mpLobbyView()}
-function mpLeave(){clearTimeout(MP.timer);if(MP.net)MP.net.leave();MP.net=null;MP.g=null;MP.view=null;MP.lobby=[];MP.host=false;MP.hostId=null;MP.sel=null;$('mpGame').classList.remove('on');if(!$('title').classList.contains('on'))showTitle()}
+function mpLeave(){clearTimeout(MP.timer);MP.practice=false;if(MP.net)MP.net.leave();MP.net=null;MP.g=null;MP.view=null;MP.lobby=[];MP.host=false;MP.hostId=null;MP.sel=null;$('mpGame').classList.remove('on');if(!$('title').classList.contains('on'))showTitle()}
 function mpName(id){const g=MP.view||MP.g;const p=g&&g.ps.find(x=>x.id===id);return p?p.name:'?'}
 function mpEvText(e){if(!e)return'';const n=mpName;
  if(e.k==='shot'){if(e.held)return mt('m14',{a:n(e.b)});if(e.self)return e.res==='L'?mt('m3',{a:n(e.a),c:e.dmg}):mt('m4',{a:n(e.a)});return e.res==='L'?mt('m1',{a:n(e.a),b:n(e.b),c:e.dmg}):mt('m2',{a:n(e.a),b:n(e.b)})}
@@ -1390,7 +1466,7 @@ function mpEvText(e){if(!e)return'';const n=mpName;
 function mpRender(pub){const g=pub||MP.view||MP.g;if(!g)return;if(!pub&&MP.host)return mpRender(MP.view);
  $('mpBox').classList.remove('on');$('title').classList.remove('on');const box=$('mpGame');box.classList.add('on');
  const me=MP.net&&MP.net.selfId,cur=g.ps[g.turn],my=cur&&cur.id===me&&!g.over,mp=g.ps.find(p=>p.id===me);
- if(MP.lastSeq!==g.seq){MP.lastSeq=g.seq;MP.sel=null;if(g.ev&&g.ev.k==='shot'){fx(g.ev.res==='L');snd(g.ev.res==='L'?'live':'blank')}else if(g.ev)snd('item');MP.tl=60;clearInterval(MP.tick);MP.tick=setInterval(()=>{MP.tl=Math.max(0,MP.tl-1);const t=$('mpT');if(t)t.textContent='⏱ '+MP.tl},1000)}
+ if(MP.lastSeq!==g.seq){MP.lastSeq=g.seq;MP.sel=null;MP.tl=60;clearInterval(MP.tick);MP.tick=setInterval(()=>{MP.tl=Math.max(0,MP.tl-1);const t=$('mpT');if(t)t.lastChild.textContent=MP.tl+'s'},1000)}
  const lines=[];if(g.rev&&g.rev.k==='round')lines.push(mt('m7',{a:g.rev.a,b:g.rev.b}));if(g.rev&&g.rev.k==='timeout')lines.push(mt('m12',{a:mpName(g.rev.a)}));
  const et=mpEvText(g.ev);if(et)lines.unshift(et);if(g.ev&&g.ev.dead)lines.push(mt('m8',{a:mpName(g.ev.dead)}));
  let head='';if(g.over){head=g.over.host?TR('O anfitrião saiu da mesa.'):g.over.team!=null?mt('m10',{a:g.over.team+1}):mt('m9',{a:g.over.win?mpName(g.over.win):'?'})}else head=mt('m11',{a:cur.name});
@@ -1400,16 +1476,12 @@ function mpRender(pub){const g=pub||MP.view||MP.g;if(!g)return;if(!pub&&MP.host)
  const sel=MP.sel!=null&&mp?mp.items[MP.sel]:null;
  const seats=g.ps.map((p,i)=>{const canShoot=my&&p.alive&&(!mp.collar||p.id===me)&&(g.mode!=='2v2'||p.id===me||p.team!==mp.team)&&!sel;
   const canItem=my&&sel&&p.alive&&p.id!==me&&(g.mode!=='2v2'||p.team!==mp.team);
-  const st=[p.shield?'🛡️':'',p.dbl?'💥':'',p.collar?'⛓️':'',g.mode==='2v2'?(p.team?'🔵':'🔴'):''].join('');
+  const st=[p.shield&&['mp_icone_escudo','Escudo'],p.dbl&&['mp_icone_dano2','Dano x2'],p.collar&&['mp_icone_coleira','Coleira'],g.mode==='2v2'&&['mp_icone_equipe'+(p.team+1),TR('Equipe')+' '+(p.team+1)]].filter(Boolean).map(([ic,t])=>`<img class="mstic" src="${A(ic)}" title="${esc(TR(t))}" alt="${esc(TR(t))}">`).join('');
   return `<div class="mseat${p.alive?'':' dead'}${i===g.turn&&!g.over?' turn':''}"><div class="mpic">${(()=>{const im=chImg(p.ch,mpPose(g,p));return `<img src="${im.src}" style="filter:${im.f}${p.alive?'':' grayscale(1)'}" alt="">`})()}${chTag(p.ch,p.name)}</div>
   <div class="mhp">${Array.from({length:p.max},(_,k)=>`<img src="${A(k<p.hp?'ui_vida':'ui_vida_perdida')}" alt="">`).join('')} ${st}</div>
-  <div class="mits">${p.items.map((it,k)=>`<button class="slot${p.id===me&&MP.sel===k?' sel':''}" data-it="${k}" data-own="${p.id===me?1:0}" title="${esc(TR(ITEMS[it].n))}" ${p.id===me&&my?'':'disabled'}><img src="${A(IMG[it])}" alt=""></button>`).join('')}${p.q.map(q=>`<div class="slot locked"><img src="${A(IMG[q.it])}" alt=""><b>🔒${q.r}</b></div>`).join('')}</div>
+  <div class="mits">${p.items.map((it,k)=>`<button class="slot${p.id===me&&MP.sel===k?' sel':''}" data-it="${k}" data-own="${p.id===me?1:0}" title="${esc(TR(ITEMS[it].n))}" ${p.id===me&&my?'':'disabled'}><img src="${A(IMG[it])}" alt=""></button>`).join('')}${p.q.map(q=>`<div class="slot locked"><img src="${A(IMG[q.it])}" alt=""><b>${q.r}</b></div>`).join('')}</div>
   ${canShoot?`<button class="btn red mshoot" data-tg="${esc(p.id)}">${esc(p.id===me?TR('Atirar em mim'):TR('Atirar'))}</button>`:''}${canItem?`<button class="btn mshoot" data-ti="${esc(p.id)}">${esc(TR('Usar aqui'))}</button>`:''}</div>`}).join('');
- box.innerHTML=`<div class="mtop"><b>${esc(head)}</b>${g.over?'':`<span id="mpT">⏱ ${MP.tl}</span>`}<button class="btn" id="mpQuit">${esc(TR('Sair'))}</button></div>
- <div class="mseats n${g.ps.length}">${seats}</div><div class="mmid"><div class="mshells">${shells}</div><div class="mlog">${lines.map(l=>`<div>${esc(l)}</div>`).join('')}</div>
- ${sel?`<div class="mtip">${esc(TR(ITEMS[sel].n))}: ${esc(TR(ITEMS[sel].d))} ${MP_TARGET.includes(sel)?esc(TR('Escolha um alvo.')):''} <button class="btn red" id="mpUse" ${MP_TARGET.includes(sel)?'hidden':''}>${esc(TR('Usar'))}</button></div>`:''}
- ${my&&mp.collar?`<div class="mtip">${esc(TR('A coleira te obriga a atirar em si mesmo.'))}</div>`:''}
- ${g.over&&MP.host?`<button class="btn red" id="mpAgain">${esc(TR('Jogar de novo'))}</button>`:''}</div>`;
+ box.innerHTML=mpRoom(g);
  $('mpQuit').onclick=mpMenu;if($('mpAgain'))$('mpAgain').onclick=()=>{MP.g=null;MP.view=null;MP.lastSeq=-1;mpLobbySend()};
  const act=a=>{a.seq=g.seq;if(MP.host)mpAct(me,a);else MP.net.send({t:'act',a},MP.hostId)};
  box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>act({type:'shoot',tg:b.dataset.tg}));
@@ -1421,31 +1493,31 @@ function mpRender(pub){const g=pub||MP.view||MP.g;if(!g)return;if(!pub&&MP.host)
 /* ---------- personagens do multiplayer e histórico ---------- */
 const OP={neutro:'neutro',sorriso:'sorriso',ferido:'ferido',atirando:'tenso',si_mesmo:'si_mesmo',derrotado:'ferido'};
 const CHARS=[
- {id:'orelha',n:'Orelha',e:'🐕',src:{neutro:'orelha_f1_neutro',sorriso:'orelha_f1_vitoria',ferido:'orelha_f1_ferido',atirando:'orelha_f1_tenso',si_mesmo:'orelha_f1_si_mesmo',derrotado:'orelha_f1_ferido'}},
- {id:'fiel',n:'Fiel',e:'🦮',hue:300},
- {id:'caramelo',n:'Caramelo',e:'🐶',hue:25},
- {id:'suri',n:'Suri',e:'👼',src:{neutro:'aba_desinteresse',sorriso:'aba_sorriso',ferido:'aba_assustada',atirando:'aba_sarcastica',si_mesmo:'aba_si_mesmo',derrotado:'aba_constrangida'},ach:'tutorial'},
- {id:'cida',n:'Dona Cida',e:'👵',src:{neutro:'dona_cida_sorriso',sorriso:'dona_cida_sorriso'},ach:'arroz'},
- {id:'caopreto',n:'O Primeiro Cachorro',e:'🐾',src:{neutro:'ui_cao_preto'},ach:'primeiro'},
- {id:'cao_adolfao',n:'Salsicha Bigode',e:'🥸',boss:'adolfao',hue:200},
- {id:'cao_stalino',n:'Lobo de Aço',e:'🚬',boss:'stalino',hue:180},
- {id:'cao_maozinha',n:'Chow do Livro',e:'📕',boss:'maozinha',hue:330},
- {id:'cao_benito',n:'Buldogue Estufado',e:'🎖️',boss:'benito',hue:60},
- {id:'cao_saddam',n:'Galgo do Buraco',e:'🕳️',boss:'saddam',hue:100},
- {id:'cao_jeffrey',n:'Poodle das Ilhas',e:'🏝️',boss:'jeffrey',hue:220},
- {id:'cao_kimzinho',n:'Pug do Foguete',e:'🚀',boss:'kimzinho',hue:280},
- {id:'cao_pablo',n:'Vira-lata de Ouro',e:'💰',boss:'pablo',hue:45},
- {id:'cao_osama',n:'Afegão do Túnel',e:'📼',boss:'osama',hue:150},
- {id:'skin_ouro',n:'Orelha Dourado',e:'✨',ach:'imaculada',hue:35},
- {id:'skin_juiz',n:'Orelha Juiz',e:'⚖️',ach:'finalB',hue:270},
- {id:'skin_fantasma',n:'Orelha Fantasma',e:'👻',ach:'voltou',hue:170},
- {id:'skin_sorte',n:'Orelha da Sorte',e:'🍀',ach:'milhao',hue:90},
- {id:'skin_coroa',n:'Orelha Coroado',e:'👑',ach:'nove',hue:50}
+ {id:'orelha',n:'Orelha',src:{neutro:'orelha_f1_neutro',sorriso:'orelha_f1_vitoria',ferido:'orelha_f1_ferido',atirando:'orelha_f1_tenso',si_mesmo:'orelha_f1_si_mesmo',derrotado:'orelha_f1_ferido'}},
+ {id:'fiel',n:'Fiel',hue:300},
+ {id:'caramelo',n:'Caramelo',hue:25},
+ {id:'suri',n:'Suri',src:{neutro:'aba_desinteresse',sorriso:'aba_sorriso',ferido:'aba_assustada',atirando:'aba_sarcastica',si_mesmo:'aba_si_mesmo',derrotado:'aba_constrangida'},ach:'tutorial'},
+ {id:'cida',n:'Dona Cida',src:{neutro:'dona_cida_sorriso',sorriso:'dona_cida_sorriso'},ach:'arroz'},
+ {id:'caopreto',n:'O Primeiro Cachorro',src:{neutro:'ui_cao_preto'},ach:'primeiro'},
+ {id:'cao_adolfao',n:'Salsicha Bigode',boss:'adolfao',hue:200},
+ {id:'cao_stalino',n:'Lobo de Aço',boss:'stalino',hue:180},
+ {id:'cao_maozinha',n:'Chow do Livro',boss:'maozinha',hue:330},
+ {id:'cao_benito',n:'Buldogue Estufado',boss:'benito',hue:60},
+ {id:'cao_saddam',n:'Galgo do Buraco',boss:'saddam',hue:100},
+ {id:'cao_jeffrey',n:'Poodle das Ilhas',boss:'jeffrey',hue:220},
+ {id:'cao_kimzinho',n:'Pug do Foguete',boss:'kimzinho',hue:280},
+ {id:'cao_pablo',n:'Vira-lata de Ouro',boss:'pablo',hue:45},
+ {id:'cao_osama',n:'Afegão do Túnel',boss:'osama',hue:150},
+ {id:'skin_ouro',n:'Orelha Dourado',ach:'imaculada',hue:35},
+ {id:'skin_juiz',n:'Orelha Juiz',ach:'finalB',hue:270},
+ {id:'skin_fantasma',n:'Orelha Fantasma',ach:'voltou',hue:170},
+ {id:'skin_sorte',n:'Orelha da Sorte',ach:'milhao',hue:90},
+ {id:'skin_coroa',n:'Orelha Coroado',ach:'nove',hue:50}
 ];
-CHARS.forEach(c=>['neutro','sorriso','ferido','atirando','si_mesmo','derrotado'].forEach(p=>hasImg('mp_'+c.id+'_'+p)));
 function chOf(id){return CHARS.find(c=>c.id===id)||CHARS[0]}
 function chImg(id,pose){const c=chOf(id);pose=pose||'neutro';
- for(const n of ['mp_'+c.id+'_'+pose,'mp_'+c.id+'_neutro',c.src&&c.src[pose],c.src&&c.src.neutro])if(n&&hasImg(n))return {src:A(n),f:''};
+ const fp={atirando:'mira_voce',sorriso:'neutro'}[pose]||pose;for(const n of ['mp_'+c.id+'_frente_'+fp,'mp_'+c.id+'_frente_neutro'])if(MP_SPR.has(n))return {src:A(n),f:''};
+ for(const n of [c.src&&c.src[pose],c.src&&c.src.neutro])if(n&&hasImg(n))return {src:A(n),f:''};
  return {src:A('orelha_f1_'+OP[pose]),f:c.hue&&c.id!=='orelha'?`hue-rotate(${c.hue}deg) saturate(1.3)`:''}}
 function beaten(){try{return JSON.parse(localStorage.getItem('orelha_beaten')||'[]')}catch(e){return[]}}
 function chUnlocked(c){if(c.ach)return !!ACHS[c.ach];if(c.boss)return beaten().includes(c.boss);return true}
@@ -1454,7 +1526,7 @@ function myCh(){const p=profile();const c=chOf(p.ch);return chUnlocked(c)?c.id:'
 function chTag(id,name){return `<b class="mtag">${esc(name)}</b>`}
 function mpChars(back){const cur=myCh();
  mpBox(`<div class="ah"><b>${esc(TR('Escolher personagem'))}</b><span>${esc(TR('Todos na mesa veem o personagem que você escolher.'))}</span><button class="btn" id="mpX">${esc(TR('Voltar'))}</button></div>
- <div class="mchars">${CHARS.map(c=>{const ok=chUnlocked(c),im=chImg(c.id,'neutro');return `<button class="mch${c.id===cur?' on':''}${ok?'':' lock'}" data-c="${c.id}" ${ok?'':'disabled'}><img src="${im.src}" style="filter:${im.f}${ok?'':' grayscale(1) brightness(.4)'}" alt=""><b>${esc(TR(c.n))}</b>${ok?'':`<small>🔒 ${esc(chLock(c))}</small>`}</button>`}).join('')}</div>`);
+ <div class="mchars">${CHARS.map(c=>{const ok=chUnlocked(c),im=chImg(c.id,'neutro');return `<button class="mch${c.id===cur?' on':''}${ok?'':' lock'}" data-c="${c.id}" ${ok?'':'disabled'}><img src="${im.src}" style="filter:${im.f}${ok?'':' grayscale(1) brightness(.4)'}" alt=""><b>${esc(TR(c.n))}</b>${ok?'':`<small>${esc(chLock(c))}</small>`}</button>`}).join('')}</div>`);
  $('mpX').onclick=back||mpMenu;
  document.querySelectorAll('.mch[data-c]').forEach(b=>b.onclick=()=>{const p=profile();p.ch=b.dataset.c;lsSet(PROFILE_KEY,JSON.stringify(p));
   if(MP.net){if(MP.host){const me=MP.lobby.find(x=>x.peer===MP.net.selfId);if(me)me.ch=p.ch;mpLobbySend()}else MP.net.send({t:'ch',ch:p.ch},MP.hostId)}
@@ -1466,11 +1538,130 @@ function mpRecord(g){const key=g.round+'-'+g.seq+'-'+g.ps.map(p=>p.id).join();if
  lsSet('orelha_mp_hist',JSON.stringify(h.slice(0,50)))}
 function mpHistView(){const h=mpHist();
  mpBox(`<div class="ah"><b>${esc(TR('Partidas'))}</b><span>${h.length?h.filter(x=>x.won).length+' '+esc(TR('vitórias'))+' · '+h.filter(x=>!x.won).length+' '+esc(TR('derrotas')):''}</span><button class="btn" id="mpX">${esc(TR('Voltar'))}</button></div>
- <div class="alist">${h.length?h.map(x=>`<div class="ach got"><span class="ai">${x.won?'🏆':'🪦'}</span><span><b>${esc(TR(x.won?'Vitória':'Derrota'))} · ${esc(TR(MPT['mode_'+x.mode]||''))}</b><small>${x.ps.map(p=>`${esc(p.n)}${p.w?' ('+esc(TR('Vitória'))+')':''}`).join(' · ')}</small><i>${new Date(x.d).toLocaleString(LANG==='pt'||DOG?'pt-BR':LANG)} · ${esc(TR('Rodadas'))} ${x.r}</i></span></div>`).join(''):`<p>${esc(TR('Nenhuma partida ainda.'))}</p>`}</div>`);
+ <div class="alist">${h.length?h.map(x=>`<div class="ach got"><img class="ai" src="${A(x.won?'orelha_f1_vitoria':'mp_cinzas')}" alt=""><span><b>${esc(TR(x.won?'Vitória':'Derrota'))} · ${esc(TR(MPT['mode_'+x.mode]||''))}</b><small>${x.ps.map(p=>`${esc(p.n)}${p.w?' ('+esc(TR('Vitória'))+')':''}`).join(' · ')}</small><i>${new Date(x.d).toLocaleString(LANG==='pt'||DOG?'pt-BR':LANG)} · ${esc(TR('Rodadas'))} ${x.r}</i></span></div>`).join(''):`<p>${esc(TR('Nenhuma partida ainda.'))}</p>`}</div>`);
  $('mpX').onclick=mpMenu}
 function mpPose(g,p){if(!p.alive)return 'derrotado';if(g.over&&(g.over.win===p.id||(g.over.team!=null&&p.team===g.over.team)))return 'sorriso';
  const e=g.ev;if(e&&e.k==='shot'){if(e.a===p.id)return e.self?(e.res==='L'?'ferido':'si_mesmo'):'atirando';if(e.b===p.id&&e.dmg)return 'ferido'}
  if(e&&e.k==='item'&&(e.hit===p.id||e.boom===p.id))return 'ferido';return 'neutro'}
+
+/* ---------- multiplayer: a sala em primeira pessoa ---------- */
+const MP_SPR=new Set(["mp_cadeira", "mp_caixa", "mp_cao_adolfao_frente_derrotado", "mp_cao_adolfao_frente_ferido", "mp_cao_adolfao_frente_mira_lado", "mp_cao_adolfao_frente_mira_voce", "mp_cao_adolfao_frente_neutro", "mp_cao_adolfao_frente_si_mesmo", "mp_cao_adolfao_lado_derrotado", "mp_cao_adolfao_lado_ferido", "mp_cao_adolfao_lado_mira_frente", "mp_cao_adolfao_lado_mira_voce", "mp_cao_adolfao_lado_neutro", "mp_cao_adolfao_lado_si_mesmo", "mp_cao_benito_frente_derrotado", "mp_cao_benito_frente_ferido", "mp_cao_benito_frente_mira_lado", "mp_cao_benito_frente_mira_voce", "mp_cao_benito_frente_neutro", "mp_cao_benito_frente_si_mesmo", "mp_cao_benito_lado_derrotado", "mp_cao_benito_lado_ferido", "mp_cao_benito_lado_mira_frente", "mp_cao_benito_lado_mira_voce", "mp_cao_benito_lado_neutro", "mp_cao_benito_lado_si_mesmo", "mp_cao_jeffrey_frente_derrotado", "mp_cao_jeffrey_frente_ferido", "mp_cao_jeffrey_frente_mira_lado", "mp_cao_jeffrey_frente_mira_voce", "mp_cao_jeffrey_frente_neutro", "mp_cao_jeffrey_frente_si_mesmo", "mp_cao_jeffrey_lado_derrotado", "mp_cao_jeffrey_lado_ferido", "mp_cao_jeffrey_lado_mira_frente", "mp_cao_jeffrey_lado_mira_voce", "mp_cao_jeffrey_lado_neutro", "mp_cao_jeffrey_lado_si_mesmo", "mp_cao_kimzinho_frente_derrotado", "mp_cao_kimzinho_frente_ferido", "mp_cao_kimzinho_frente_mira_lado", "mp_cao_kimzinho_frente_mira_voce", "mp_cao_kimzinho_frente_neutro", "mp_cao_kimzinho_frente_si_mesmo", "mp_cao_kimzinho_lado_derrotado", "mp_cao_kimzinho_lado_ferido", "mp_cao_kimzinho_lado_mira_frente", "mp_cao_kimzinho_lado_mira_voce", "mp_cao_kimzinho_lado_neutro", "mp_cao_kimzinho_lado_si_mesmo", "mp_cao_maozinha_frente_derrotado", "mp_cao_maozinha_frente_ferido", "mp_cao_maozinha_frente_mira_lado", "mp_cao_maozinha_frente_mira_voce", "mp_cao_maozinha_frente_neutro", "mp_cao_maozinha_frente_si_mesmo", "mp_cao_maozinha_lado_derrotado", "mp_cao_maozinha_lado_ferido", "mp_cao_maozinha_lado_mira_frente", "mp_cao_maozinha_lado_mira_voce", "mp_cao_maozinha_lado_neutro", "mp_cao_maozinha_lado_si_mesmo", "mp_cao_osama_frente_derrotado", "mp_cao_osama_frente_ferido", "mp_cao_osama_frente_mira_lado", "mp_cao_osama_frente_mira_voce", "mp_cao_osama_frente_neutro", "mp_cao_osama_frente_si_mesmo", "mp_cao_osama_lado_derrotado", "mp_cao_osama_lado_ferido", "mp_cao_osama_lado_mira_frente", "mp_cao_osama_lado_mira_voce", "mp_cao_osama_lado_neutro", "mp_cao_osama_lado_si_mesmo", "mp_cao_pablo_frente_derrotado", "mp_cao_pablo_frente_ferido", "mp_cao_pablo_frente_mira_lado", "mp_cao_pablo_frente_mira_voce", "mp_cao_pablo_frente_neutro", "mp_cao_pablo_frente_si_mesmo", "mp_cao_pablo_lado_derrotado", "mp_cao_pablo_lado_ferido", "mp_cao_pablo_lado_mira_frente", "mp_cao_pablo_lado_mira_voce", "mp_cao_pablo_lado_neutro", "mp_cao_pablo_lado_si_mesmo", "mp_cao_saddam_frente_derrotado", "mp_cao_saddam_frente_ferido", "mp_cao_saddam_frente_mira_lado", "mp_cao_saddam_frente_mira_voce", "mp_cao_saddam_frente_neutro", "mp_cao_saddam_frente_si_mesmo", "mp_cao_saddam_lado_derrotado", "mp_cao_saddam_lado_ferido", "mp_cao_saddam_lado_mira_frente", "mp_cao_saddam_lado_mira_voce", "mp_cao_saddam_lado_neutro", "mp_cao_saddam_lado_si_mesmo", "mp_cao_stalino_frente_derrotado", "mp_cao_stalino_frente_ferido", "mp_cao_stalino_frente_mira_lado", "mp_cao_stalino_frente_mira_voce", "mp_cao_stalino_frente_neutro", "mp_cao_stalino_frente_si_mesmo", "mp_cao_stalino_lado_derrotado", "mp_cao_stalino_lado_ferido", "mp_cao_stalino_lado_mira_frente", "mp_cao_stalino_lado_mira_voce", "mp_cao_stalino_lado_neutro", "mp_cao_stalino_lado_si_mesmo", "mp_caopreto_frente_derrotado", "mp_caopreto_frente_ferido", "mp_caopreto_frente_mira_lado", "mp_caopreto_frente_mira_voce", "mp_caopreto_frente_neutro", "mp_caopreto_frente_si_mesmo", "mp_caopreto_lado_derrotado", "mp_caopreto_lado_ferido", "mp_caopreto_lado_mira_frente", "mp_caopreto_lado_mira_voce", "mp_caopreto_lado_neutro", "mp_caopreto_lado_si_mesmo", "mp_caramelo_frente_derrotado", "mp_caramelo_frente_ferido", "mp_caramelo_frente_mira_lado", "mp_caramelo_frente_mira_voce", "mp_caramelo_frente_neutro", "mp_caramelo_frente_si_mesmo", "mp_caramelo_lado_derrotado", "mp_caramelo_lado_ferido", "mp_caramelo_lado_mira_frente", "mp_caramelo_lado_mira_voce", "mp_caramelo_lado_neutro", "mp_caramelo_lado_si_mesmo", "mp_cida_frente_derrotado", "mp_cida_frente_ferido", "mp_cida_frente_mira_lado", "mp_cida_frente_mira_voce", "mp_cida_frente_neutro", "mp_cida_frente_si_mesmo", "mp_cida_lado_derrotado", "mp_cida_lado_ferido", "mp_cida_lado_mira_frente", "mp_cida_lado_mira_voce", "mp_cida_lado_neutro", "mp_cida_lado_si_mesmo", "mp_cinzas", "mp_contador", "mp_fiel_frente_derrotado", "mp_fiel_frente_ferido", "mp_fiel_frente_mira_lado", "mp_fiel_frente_mira_voce", "mp_fiel_frente_neutro", "mp_fiel_frente_si_mesmo", "mp_fiel_lado_derrotado", "mp_fiel_lado_ferido", "mp_fiel_lado_mira_frente", "mp_fiel_lado_mira_voce", "mp_fiel_lado_neutro", "mp_fiel_lado_si_mesmo", "mp_fumaca", "mp_icone_coleira", "mp_icone_dano2", "mp_icone_equipe1", "mp_icone_equipe2", "mp_icone_escudo", "mp_icone_quarentena", "mp_lobby", "mp_luz_tiro", "mp_maos_arma_cao_adolfao", "mp_maos_arma_cao_benito", "mp_maos_arma_cao_jeffrey", "mp_maos_arma_cao_kimzinho", "mp_maos_arma_cao_maozinha", "mp_maos_arma_cao_osama", "mp_maos_arma_cao_pablo", "mp_maos_arma_cao_saddam", "mp_maos_arma_cao_stalino", "mp_maos_arma_caopreto", "mp_maos_arma_caramelo", "mp_maos_arma_cida", "mp_maos_arma_fiel", "mp_maos_arma_orelha", "mp_maos_arma_skin_coroa", "mp_maos_arma_skin_fantasma", "mp_maos_arma_skin_juiz", "mp_maos_arma_skin_ouro", "mp_maos_arma_skin_sorte", "mp_maos_arma_suri", "mp_maos_cao_adolfao", "mp_maos_cao_benito", "mp_maos_cao_jeffrey", "mp_maos_cao_kimzinho", "mp_maos_cao_maozinha", "mp_maos_cao_osama", "mp_maos_cao_pablo", "mp_maos_cao_saddam", "mp_maos_cao_stalino", "mp_maos_caopreto", "mp_maos_caramelo", "mp_maos_cida", "mp_maos_fiel", "mp_maos_orelha", "mp_maos_skin_coroa", "mp_maos_skin_fantasma", "mp_maos_skin_juiz", "mp_maos_skin_ouro", "mp_maos_skin_sorte", "mp_maos_suri", "mp_mesa_bigode_aco", "mp_mesa_buraco", "mp_mesa_cima", "mp_mesa_coleira", "mp_mesa_coroa", "mp_mesa_fg", "mp_mesa_fg_vazia", "mp_mesa_foguete", "mp_mesa_ilha", "mp_mesa_latido", "mp_mesa_livro", "mp_mesa_nariz", "mp_mesa_olho", "mp_mesa_osso", "mp_mesa_pata", "mp_mesa_peito", "mp_mesa_pente", "mp_mesa_tunel", "mp_orelha_frente_derrotado", "mp_orelha_frente_ferido", "mp_orelha_frente_mira_lado", "mp_orelha_frente_mira_voce", "mp_orelha_frente_neutro", "mp_orelha_frente_si_mesmo", "mp_orelha_lado_derrotado", "mp_orelha_lado_ferido", "mp_orelha_lado_mira_frente", "mp_orelha_lado_mira_voce", "mp_orelha_lado_neutro", "mp_orelha_lado_si_mesmo", "mp_pata_arma", "mp_patas", "mp_sala_frente", "mp_sala_lado", "mp_skin_coroa_frente_derrotado", "mp_skin_coroa_frente_ferido", "mp_skin_coroa_frente_mira_lado", "mp_skin_coroa_frente_mira_voce", "mp_skin_coroa_frente_neutro", "mp_skin_coroa_frente_si_mesmo", "mp_skin_coroa_lado_derrotado", "mp_skin_coroa_lado_ferido", "mp_skin_coroa_lado_mira_frente", "mp_skin_coroa_lado_mira_voce", "mp_skin_coroa_lado_neutro", "mp_skin_coroa_lado_si_mesmo", "mp_skin_fantasma_frente_derrotado", "mp_skin_fantasma_frente_ferido", "mp_skin_fantasma_frente_mira_lado", "mp_skin_fantasma_frente_mira_voce", "mp_skin_fantasma_frente_neutro", "mp_skin_fantasma_frente_si_mesmo", "mp_skin_fantasma_lado_derrotado", "mp_skin_fantasma_lado_ferido", "mp_skin_fantasma_lado_mira_frente", "mp_skin_fantasma_lado_mira_voce", "mp_skin_fantasma_lado_neutro", "mp_skin_fantasma_lado_si_mesmo", "mp_skin_juiz_frente_derrotado", "mp_skin_juiz_frente_ferido", "mp_skin_juiz_frente_mira_lado", "mp_skin_juiz_frente_mira_voce", "mp_skin_juiz_frente_neutro", "mp_skin_juiz_frente_si_mesmo", "mp_skin_juiz_lado_derrotado", "mp_skin_juiz_lado_ferido", "mp_skin_juiz_lado_mira_frente", "mp_skin_juiz_lado_mira_voce", "mp_skin_juiz_lado_neutro", "mp_skin_juiz_lado_si_mesmo", "mp_skin_ouro_frente_derrotado", "mp_skin_ouro_frente_ferido", "mp_skin_ouro_frente_mira_lado", "mp_skin_ouro_frente_mira_voce", "mp_skin_ouro_frente_neutro", "mp_skin_ouro_frente_si_mesmo", "mp_skin_ouro_lado_derrotado", "mp_skin_ouro_lado_ferido", "mp_skin_ouro_lado_mira_frente", "mp_skin_ouro_lado_mira_voce", "mp_skin_ouro_lado_neutro", "mp_skin_ouro_lado_si_mesmo", "mp_skin_sorte_frente_derrotado", "mp_skin_sorte_frente_ferido", "mp_skin_sorte_frente_mira_lado", "mp_skin_sorte_frente_mira_voce", "mp_skin_sorte_frente_neutro", "mp_skin_sorte_frente_si_mesmo", "mp_skin_sorte_lado_derrotado", "mp_skin_sorte_lado_ferido", "mp_skin_sorte_lado_mira_frente", "mp_skin_sorte_lado_mira_voce", "mp_skin_sorte_lado_neutro", "mp_skin_sorte_lado_si_mesmo", "mp_suri_frente_derrotado", "mp_suri_frente_ferido", "mp_suri_frente_mira_lado", "mp_suri_frente_mira_voce", "mp_suri_frente_neutro", "mp_suri_frente_si_mesmo", "mp_suri_lado_derrotado", "mp_suri_lado_ferido", "mp_suri_lado_mira_frente", "mp_suri_lado_mira_voce", "mp_suri_lado_neutro", "mp_suri_lado_si_mesmo"]);
+function seatsFor(n){return n<=2?['front']:n===3?['left','right']:['left','front','right']}
+function seatMap(g,me){const i=Math.max(0,g.ps.findIndex(p=>p.id===me)),n=g.ps.length,s=seatsFor(n),m={};
+ g.ps.forEach((p,k)=>{const r=(k-i+n)%n;m[p.id]=r===0?'me':s[r-1]});return m}
+function sprFor(ch,seat,pose,tseat){const ang=seat==='front'?'frente':'lado',oth=ang==='frente'?'lado':'frente';let flip=seat==='right',want=pose;
+ if(pose==='mira'){if(ang==='frente'){if(tseat==='me')want='mira_voce';else{want='mira_lado';if(tseat==='left')flip=!flip}}else want=tseat==='me'?'mira_voce':'mira_frente'}
+ const tries=[ang+'_'+want];if(want==='mira_voce'&&ang==='lado')tries.push('lado_mira_frente');if(want==='mira_lado')tries.push('frente_mira_voce');
+ tries.push(oth+'_'+want);if(pose==='mira')tries.push(oth+'_mira_voce',oth+'_mira_frente');tries.push(ang+'_neutro','frente_neutro','lado_neutro');
+ for(const t of tries){const n='mp_'+ch+'_'+t;if(MP_SPR.has(n))return {src:A(n),flip,f:''}}
+ const c=chImg(ch,pose==='mira'?'atirando':pose==='derrotado'?'derrotado':pose==='ferido'?'ferido':pose==='si_mesmo'?'si_mesmo':'neutro');return {src:c.src,flip,f:c.f}}
+const CAM={me:'scale(1)',front:'scale(1.12) translateY(5%)',left:'scale(1.08) translateX(3.5%)',right:'scale(1.08) translateX(-3.5%)'};
+function mesaImg(it){const n='mp_mesa_'+it;return MP_SPR.has(n)?n:IMG[it]}
+function myHands(p,gun){const c=p&&p.ch||'orelha',own=(gun?'mp_maos_arma_':'mp_maos_')+c;if(MP_SPR.has(own))return own;
+ const o2=(gun?'mp_maos_arma_':'mp_maos_')+'orelha';return MP_SPR.has(o2)?o2:(gun?'mp_pata_arma':'mp_patas')}
+function mpRoom(g){const me=MP.net&&MP.net.selfId,sm=seatMap(g,me),cur=g.ps[g.turn],my=cur&&cur.id===me&&!g.over,mp=g.ps.find(p=>p.id===me);
+ const e=g.ev,fresh=MP.animSeq!==g.seq;if(fresh){MP.animSeq=g.seq;MP.phase=e&&e.k==='shot'?0:2;clearTimeout(MP.at1);clearTimeout(MP.at2);
+  if(MP.phase===0){MP.at1=setTimeout(()=>{MP.phase=1;fx(e.res==='L'&&!e.held);snd(e.res==='L'?'live':'blank');mpRender()},900);MP.at2=setTimeout(()=>{MP.phase=2;mpRender()},2300)}else if(e)snd('item')}
+ const ph=MP.phase;const sel=MP.sel!=null&&mp?mp.items[MP.sel]:null;
+ const poseOf=p=>{if(!p.alive&&!(e&&e.k==='shot'&&e.dead===p.id&&ph<2))return 'derrotado';
+  if(e&&e.k==='shot'&&ph<2){if(e.a===p.id)return e.self?'si_mesmo':'mira';if(e.b===p.id&&ph===1&&e.dmg)return 'ferido'}
+  if(e&&e.k==='item'&&ph<2&&(e.hit===p.id||e.boom===p.id))return 'ferido';return 'neutro'};
+ const focus=(e&&e.k==='shot'&&ph<2)?sm[e.a]:(cur?sm[cur.id]:'me');
+ const camT=g.over?CAM.me:CAM[focus]||CAM.me;
+ const others=g.ps.filter(p=>p.id!==me);
+ const canT=p=>my&&p.alive&&(!mp.collar||p.id===me)&&(g.mode!=='2v2'||p.id===me||p.team!==mp.team);
+ const lifeBox=p=>`<div class="mlife">${Array.from({length:p.max},(_,k)=>`<i class="${k<p.hp?'on':''}"></i>`).join('')}</div>`;
+ const st=p=>[p.shield&&['mp_icone_escudo','Escudo'],p.dbl&&['mp_icone_dano2','Dano x2'],p.collar&&['mp_icone_coleira','Coleira'],g.mode==='2v2'&&['mp_icone_equipe'+(p.team+1),TR('Equipe')+' '+(p.team+1)]].filter(Boolean).map(([ic,t])=>`<img class="mstic" src="${A(ic)}" title="${esc(TR(t))}" alt="${esc(TR(t))}">`).join('');
+ const cells=(p,mine)=>{const arr=p.items.map((it,k)=>mine?`<button class="rc full${MP.sel===k?' sel':''}" data-own="1" data-it="${k}" ${my?'':'disabled'} title="${esc(TR(ITEMS[it].n))}"><img src="${A(mesaImg(it))}" alt=""></button>`:`<i class="rc full"><img src="${A(mesaImg(it))}" title="${esc(TR(ITEMS[it].n))}" alt=""></i>`)
+   .concat(p.q.map(q=>`<i class="rc lk full"><img src="${A(mesaImg(q.it))}" alt=""><img class="qic" src="${A('mp_icone_quarentena')}" alt=""><b>${q.r}</b></i>`));while(arr.length<8)arr.push('<i class="rc"></i>');return arr.slice(0,8)};
+ const gridOf=(p,s)=>{const c=cells(p,s==='me');return s==='me'?`<div class="rgrid meL">${c.filter((_,k)=>k%2===0).join('')}</div><div class="rgrid meR">${c.filter((_,k)=>k%2===1).join('')}</div>`:`<div class="rgrid ${s}">${c.join('')}</div>`};
+ const seatsHtml=others.map(p=>{const s=sm[p.id],pose=poseOf(p),tseat=e&&e.k==='shot'&&e.a===p.id?sm[e.b]:null,sp=sprFor(p.ch||'orelha',s,pose,tseat);
+  const dead=!p.alive&&pose==='derrotado';
+  return `<div class="rseat ${s}${cur&&cur.id===p.id&&!g.over?' turn':''}${dead?' dead':''}" data-pid="${esc(p.id)}">
+   ${dead?`<img class="rash" src="${A('mp_cinzas')}" alt="">`:`<img class="rspr${pose!=='neutro'?' act':''}" src="${sp.src}" style="${sp.flip?'transform:scaleX(-1);':''}${sp.f?'filter:'+sp.f:''}" alt="">`}
+   ${e&&e.k==='shot'&&e.a===p.id&&ph===1&&e.res==='L'?`<img class="rflash" src="${A('mp_luz_tiro')}" alt="">`:''}<div class="rname">${esc(p.name)}</div></div>
+   ${p.alive?gridOf(p,s):''}<div class="rmat ${s}">${lifeBox(p)}${st(p)}
+   ${canT(p)&&!sel?`<button class="btn red rbtn" data-tg="${esc(p.id)}">${esc(TR('Atirar'))}</button>`:''}${my&&sel&&p.alive&&(g.mode!=='2v2'||p.team!==mp.team)?`<button class="btn rbtn" data-ti="${esc(p.id)}">${esc(TR('Usar aqui'))}</button>`:''}</div>`}).join('');
+ const kn=MP.known||[];
+ const shells=Array.from({length:g.left},(_,i)=>kn[i]?`<span class="cap ${kn[i]==='L'?'v':'z'}"><img src="${A(kn[i]==='L'?'ui_capsula_viva':'ui_capsula_vazia')}" alt=""><b>${esc(TR(kn[i]==='L'?'VIVA':'VAZIA'))}</b></span>`:`<span class="cap"><div class="unk"></div></span>`).join('');
+ const lines=[];if(ph>=1||!(e&&e.k==='shot')){const et=mpEvText(e);if(et)lines.push(et);if(e&&e.dead)lines.push(mt('m8',{a:mpName(e.dead)}))}
+ if(g.rev&&g.rev.k==='round'&&ph>=1)lines.push(mt('m7',{a:g.rev.a,b:g.rev.b}));if(g.rev&&g.rev.k==='timeout')lines.push(mt('m12',{a:mpName(g.rev.a)}));
+ let head=g.over?(g.over.host?TR('O anfitrião saiu da mesa.'):g.over.team!=null?mt('m10',{a:g.over.team+1}):mt('m9',{a:g.over.win?mpName(g.over.win):'?'})):mt('m11',{a:cur.name});
+ const aimMe=e&&e.k==='shot'&&ph===0&&e.b===me&&e.a!==me;
+ const myPose=mp?poseOf(mp):'neutro',myShot=e&&e.k==='shot'&&e.a===me&&ph<2,rot=myShot?{front:0,left:-38,right:38,me:180}[sm[e.b]]||0:0;
+ return `<div id="mroom" style="transform:${camT}"><img class="rbg" src="${A('mp_sala_frente')}" alt=""><img class="rfg" src="${A(e&&e.k==='shot'&&ph<2?'mp_mesa_fg_vazia':'mp_mesa_fg')}" alt="">${seatsHtml}${mp&&mp.alive?gridOf(mp,'me'):''}</div>
+ <div class="rtop"><b>${esc(head)}</b>${g.over?'':`<span id="mpT"><img class="bic" src="${A('ui_relogio')}" alt=""><b>${MP.tl}s</b></span>`}<button class="btn" id="mpQuit"><img class="bic" src="${A('ui_sair')}" alt="">${esc(TR('Sair'))}</button></div>
+ <div class="rmid"><div class="mshells">${shells}</div><div class="mlog">${lines.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>
+ ${aimMe?`<div class="rvoce">${esc(TR('VOCÊ'))}</div>`:''}
+ <div class="rme${my?' turn':''}${mp&&!mp.alive?' dead':''}">
+  ${myShot?`<img class="rgun" src="${A(myHands(mp,1))}" style="transform:translateX(-50%) rotate(${rot}deg)" alt="">`:`<img class="rpaws" src="${A(myHands(mp,0))}" alt="">`}
+  ${mp?`<div class="rmine"><div class="rmname">${esc(mp.name)} ${lifeBox(mp)} ${st(mp)}</div></div>
+  ${my&&canT(mp)&&!sel?`<button class="btn red rself" data-tg="${esc(me)}">${esc(TR('Atirar em mim'))}</button>`:''}`:''}
+ </div>
+ ${sel?`<div class="mtip rtip">${esc(TR(ITEMS[sel].n))}: ${esc(TR(ITEMS[sel].d))} ${MP_TARGET.includes(sel)?esc(TR('Escolha um alvo.')):''} <button class="btn red" id="mpUse" ${MP_TARGET.includes(sel)?'hidden':''}>${esc(TR('Usar'))}</button></div>`:''}
+ ${my&&mp.collar?`<div class="mtip rtip">${esc(TR('A coleira te obriga a atirar em si mesmo.'))}</div>`:''}
+ ${g.over&&MP.host?`<button class="btn red ragain" id="mpAgain">${esc(TR('Jogar de novo'))}</button>`:''}`}
+/* mesa de treino: você contra bots, sem internet */
+function mpPractice(n){mpLeave();MP.host=true;MP.practice=true;MP.code=TR('Mesa de treino');
+ MP.net={selfId:'me',kind:'local',send(){},leave(){}};
+ const pool=CHARS.map(c=>c.id).filter(x=>x!==myCh()&&!x.startsWith('skin_')).sort(()=>Math.random()-.5);
+ MP.lobby=[{peer:'me',...mpMeL()}];const names=['REX','PRETA','TOBIAS','LUA','BIDU'];
+ for(let i=1;i<n;i++)MP.lobby.push({peer:'bot'+i,name:names[i-1],pid:'bot',ch:pool[(i-1)%pool.length],bot:1});
+ MP.mode='ffa';mpWire();mpStart()}
+function mpBotTurn(){const g=MP.g;if(!g||g.over||!MP.practice)return;const p=g.ps[g.turn];if(!p||!String(p.id).startsWith('bot'))return;const seq=g.seq;
+ setTimeout(()=>{if(!MP.g||MP.g.seq!==seq||MP.g.over)return;const foes=g.ps.filter(x=>x.alive&&x!==p&&mpFoe(p,x));
+  if(p.items.length&&Math.random()<.45){const k=rnd(p.items.length),it=p.items[k];const tg=MP_TARGET.includes(it)?pick(foes):null;if(!MP_TARGET.includes(it)||tg)return mpAct(p.id,{type:'item',k,tg:tg&&tg.id,seq})}
+  const L=g.shells.filter(s=>s==='L').length,pr=L/g.shells.length,kn=g.known[p.id]&&g.known[p.id][0];
+  const self=p.collar||(kn?kn==='B':pr<.5&&Math.random()<.7);mpAct(p.id,{type:'shoot',tg:self||!foes.length?p.id:pick(foes).id,seq})},2600+rnd(1200))}
+
+/* ---------- epílogos e tela de fim ---------- */
+const EPI={
+ A:[{bg:'cena_final_descanso'},N('Na rua da Dona Cida, o pano continua na porta.'),
+    {bg:'cs11'},N('Num dia de sol aparece um filhote caramelo, magro e desconfiado. Ela deixa um prato pra ele também.'),
+    {bg:'cs09'},N('Do outro lado, o Orelha dorme. Ninguém mais chama ele de réu.')],
+ B:[{bg:'cena_final_corrompido'},N('Os anos passam. Os réus continuam chegando.'),
+    {bg:'cena_mesa_base'},N('Cada um senta naquela cadeira. O novo juiz não pisca.'),
+    {bg:'cena_final_corrompido2'},N('Em algum lugar, uma menina de moletom finalmente dorme. Ainda sonha com um cachorro caramelo.')],
+ C:[{bg:'cs18'},N('Dois cachorros e uma menina atravessam a luz juntos.'),
+    {bg:'cs17'},N('O cachorro preto nunca disse o próprio nome. Não precisou.'),
+    {bg:'cs09'},N('Pela primeira vez, a Suri não está sozinha no limbo.')],
+ D:[{bg:'cs19'},N('O contrato não tinha última página. Ninguém lê até o fim.'),
+    {bg:'cs24'},N('Agora é o Orelha quem cobra as dívidas dos outros, uma cápsula por vez.'),
+    {bg:'cs20'},N('Toda noite aparece um envelope novo na mesa. Toda noite ele assina.')],
+ E:[{bg:'cs22'},N('Ele não pegou nada que não era dele. Nem uma vez.'),
+    {bg:'cs26'},N('A caixa de papelão ainda está lá, seca.'),
+    {bg:'cs09'},N('Às vezes, recusar é a única vitória que sobra.')],
+ F:[{bg:'cs08'},N('Ele usou tudo o que tirou deles.'),
+    {bg:'cena_final_corrompido2'},N('No fim, ninguém lembrava mais qual era o nome dele.'),
+    {bg:'cs14'},N('Nem ele.')],
+ S:[{bg:'cs09'},N('O Orelha dorme sem saber o que havia atrás da outra porta.'),
+    {bg:'cena_final_descanso'},N('Algumas histórias são melhores sem o resto.')]
+};
+const END_LETTERS=['A','B','C','D','E','F','S'];
+function endScreen(k,title){return new Promise(res=>{
+ let box=$('endBox');if(!box){box=document.createElement('div');box.id='endBox';$('stage').appendChild(box)}
+ const s=(typeof st==='function'&&S)?st():{},found=END_LETTERS.filter(x=>lsGet('orelha_seen'+x)).length;
+ const lines=k==='S'?[]:[
+  [TR('Réus julgados'),Math.min(S.boss||0,10)+'/10'],
+  [TR('Corrupção da alma'),String(S.corr||0)],
+  [TR('Itens roubados usados'),String(s.stolenUses||0)],
+  [TR('Tratos aceitos'),String(s.deals||0)],
+  [TR('Marcas de pata'),((S.paws||[]).length)+'/9']];
+ lines.push([TR('Finais descobertos'),found+'/7']);
+ box.innerHTML=`<div class="eb"><h1>${esc(TR(title))}</h1><p class="ebk">${esc(TR('Criado por Kirk'))}</p>
+  <div class="ebs">${lines.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
+  ${found<7?`<p class="ebh">${esc(TR('Ainda existem outros finais. Tente escolher diferente.'))}</p>`:`<p class="ebh">${esc(TR('Você viu tudo. Obrigado por jogar.'))}</p>`}
+  <div class="ebb"><button class="btn red" id="endMenu">${esc(TR('Voltar ao menu'))}</button><button class="btn" id="endAch">${esc(TR('Conquistas'))}</button></div></div>`;
+ box.classList.add('on');
+ $('endAch').onclick=()=>achScreen();
+ $('endMenu').onclick=()=>{box.classList.remove('on');res()};
+})}
+async function outro(k,title){
+ $('bg').classList.add('kb');
+ await black(true);await bigText(title,'');await black(false);
+ await scene(EPI[k]||[]);
+ await black(true);await endScreen(k,title);
+}
 
 /* ---------- campanha ---------- */
 async function intro(b){
@@ -1493,9 +1684,8 @@ async function campaign(){
   const fresh=b.x&&!S.stolen.includes(b.x)&&S.boss<9;if(fresh)S.stolen.push(b.x);
   if(S.boss<9){
    if(res.hp<res.max)S.carry=Math.min(2,(S.carry||0)+1);
-   const alma=Array.from({length:CORR_LIMIT},(_,i)=>S.corr>=i+1?'■':S.corr>=i+.5?'◧':'□').join('');
    await black(true);
-   await bigText(L('RÉU JULGADO')+': '+b.n,`${fresh?L('Item roubado liberado')+': '+ITEMS[b.x].n+'\n':''}${L('Alma')}: ${alma}  (${L('corrupção')} ${S.corr} ${L('de')} ${CORR_LIMIT})\n${L('Rodadas')} ${res.round} · ${L('seus tiros')} ${res.shots} · ${L('vidas no fim')} ${res.hp}/${res.max}${res.cont?' · '+L('continuou')+' '+res.cont+'x':''}\n${L('Vidas perdidas que você carrega')}: ${S.carry} (${L('no máximo 2')})`);
+   await bigText(L('RÉU JULGADO')+': '+b.n,`${fresh?L('Item roubado liberado')+': '+ITEMS[b.x].n+'\n':''}${L('Alma')}: ${L('corrupção')} ${S.corr} ${L('de')} ${CORR_LIMIT}\n${L('Rodadas')} ${res.round} · ${L('seus tiros')} ${res.shots} · ${L('vidas no fim')} ${res.hp}/${res.max}${res.cont?' · '+L('continuou')+' '+res.cont+'x':''}\n${L('Vidas perdidas que você carrega')}: ${S.carry} (${L('no máximo 2')})`,almaHtml());
    setBg('cena_mesa_base');await black(false);
    if(S.carry>0){const c=await choose([{t:'Curar 1 vida perdida'},{t:'Guardar um Osso para a próxima partida'}]);if(c===0)S.carry--;else{S.bankOsso=1;st().banked++}}
    else{S.bankOsso=1;st().banked++;await say('ORELHA','Guardei um Osso pra próxima mesa.',{think:1})}
@@ -1526,7 +1716,7 @@ async function ending(){
    B('A porta da esquerda ainda tá aberta. Eu deixei. ...Não conta pra ninguém.','aba_sorriso'),B('Dorme, Orelha. Eu fico de olho.','aba_sorriso'),
    ...BLACK_DOG,...(secretDog()?BLACK_SECRET:[]),...LAST_BONE(),O('Pela primeira vez, não tá chovendo.'),O('Eu passei tanto tempo tentando entender por que as pessoas eram assim.'),O('Acho que tinha esquecido que nem todas eram.')]);
   if(st().banked>=3)unlock('arroz');campaignEnd('A');
-  await black(true);await bigText('FINAL A: O DESCANSO','Criado por Kirk');
+  await outro('A','FINAL A: O DESCANSO');
  }else{playMusic('final_b');
   await scene([{bg:'cs10'},B('Orelha? ...Orelha, responde.','aba_assustada'),S_('Ainda tem gente lá fora.'),
    B('Já chega. Você ganhou.','aba_constrangida'),S_('Ninguém ganha. Só tem a próxima cápsula.'),
@@ -1537,7 +1727,7 @@ async function ending(){
    ...BLACK_DOG,...(secretDog()?BLACK_SECRET:[]),{bg:'cs11'},O('Dona Cida ainda deixa o pano na porta.'),{black:1,ms:1600},O('Não importa.'),
    {black:1,ms:800,text:'O Orelha senta no trono. Um tambor começa a girar.'}]);
   campaignEnd('B');
-  await black(true);await bigText('FINAL B: O NOVO JUIZ','Criado por Kirk');
+  await outro('B','FINAL B: O NOVO JUIZ');
  }
  try{localStorage.removeItem('orelha_save')}catch(e){}
  await black(false);showTitle();
@@ -1548,10 +1738,11 @@ async function newGame(){
  $('choices').classList.add('diffs');const dc=await choose(DIFFS.map((d,i)=>({t:d.n+' — '+d.d,label:TR(d.n)+' — '+TR(d.d),red:i>=4})));$('choices').classList.remove('diffs');
  S={boss:0,corr:0,stolen:[],uses:{},carry:0,bankOsso:0,lastPhase:1,diff:dc,seed:dc===5&&Math.random()<1/1000000?1:0};
  if(done)unlock('ciclo');
+ if(S.seed)await scene([{bg:'cena_limbo'},N('Uma cápsula estranha cai do nada e rola até os pés do Orelha.'),B('Espera. Isso não devia existir.','aba_assustada'),B('Uma em um milhão. A semente extraordinária.','aba_sombria'),B('Em toda luta você começa com um Olho e um Latido. Não se acostuma.','aba_sarcastica')]);
  playMusic('prologo');await scene(PROLOGO);playMusic('limbo');await scene(LIMBO);
  if(+(lsGet('orelha_runs')||0)>=2)await scene([{bg:BG('cs25','cena_limbo')},B('Espera. Quer ver uma coisa? Quase ninguém entra aqui.','aba_desinteresse'),B('Tudo isso pertenceu a alguém que escolheu a porta da direita.','aba_sombria'),OS('E o que aconteceu com eles?'),B('Eles deixaram as coisas aqui. Só isso.','aba_constrangida'),{bg:'cena_limbo'}]);
  const c=await choose([{t:'Porta da esquerda: descansar'},{t:'Porta da direita: voltar',red:1}]);
- if(c===0){unlock('porta');lsSet('orelha_seenS','1');await scene([B('...Boa escolha. Sério. Dorme bem, Orelha.','aba_sorriso'),{bg:'cs09'},B('Você não ia gostar do que tem lá embaixo.','aba_sorriso')]);await black(true);await bigText('FINAL SECRETO: A PORTA DA ESQUERDA','Criado por Kirk');await black(false);return showTitle()}
+ if(c===0){unlock('porta');lsSet('orelha_seenS','1');await scene([B('...Boa escolha. Sério. Dorme bem, Orelha.','aba_sorriso'),{bg:'cs09'},B('Você não ia gostar do que tem lá embaixo.','aba_sorriso')]);await outro('S','FINAL SECRETO: A PORTA DA ESQUERDA');await black(false);return showTitle()}
  if(lsGet('orelha_seenB'))await say('ORELHA','Eu conheço esse lugar.',{think:1});
  await scene(TUTORIAL);playMusic('tutorial');
  let ok=false;while(!ok)ok=await fight(ABA_BOSS);
@@ -1561,8 +1752,8 @@ async function newGame(){
 async function cont(){$('title').classList.remove('on');$('bg').classList.add('kb');const s=load();if(!s)return newGame();S=Object.assign({uses:{},carry:0,bankOsso:0,lastPhase:1},s);await say('ORELHA',PHASE_LINE[phaseNow()],{think:1,bg:'cena_mesa_base'});await campaign()}
 function showTitle(){setBg('cena_titulo');$('bg').classList.remove('kb');playMusic('titulo');$('title').classList.add('on');$('bCont').style.display=load()?'':'none';titleEggs()}
 $('rotok').onclick=()=>$('rot').classList.remove('show');
-$('fs').onclick=async()=>{try{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){$('fs').textContent=TR('Tela cheia indisponível aqui')}};
-$('mute').classList.toggle('off',muted);$('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('orelha_mute',muted?'1':'0')}catch(e){}$('mute').classList.toggle('off',muted);if(muted)music.pause();else if(musKey)music.play().catch(()=>{})};
+$('fs').onclick=async()=>{try{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){$('fs').innerHTML=`<img class="bic" src="${A('ui_tela_cheia')}" alt="">`+esc(TR('Tela cheia indisponível aqui'))}};
+const muteIc=()=>{$('mute').classList.toggle('off',muted);$('mute').querySelector('img').src=A(muted?'ui_som_off':'ui_som_on')};muteIc();$('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('orelha_mute',muted?'1':'0')}catch(e){}muteIc();if(muted)music.pause();else if(musKey)music.play().catch(()=>{})};
 $('bNew').onclick=async()=>{if(!profile().nickname)await nameScreen();newGame()};$('bName').onclick=()=>nameScreen();$('bAch').onclick=()=>achScreen();$('bCred').onclick=creditsScreen;$('bMP').onclick=async()=>{if(!profile().nickname)await nameScreen();mpMenu()};$('bCont').onclick=cont;
 // pré-carregar
 ['cs01','cs02','cs03','cs04','cs05','cena_limbo','aba_desinteresse','aba_sarcastica','orelha_f1_neutro','ui_vida','ui_vida_perdida','ui_capsula_viva','ui_capsula_vazia'].forEach(n=>{const i=new Image();i.src=A(n)});
@@ -1570,14 +1761,14 @@ $('bNew').onclick=async()=>{if(!profile().nickname)await nameScreen();newGame()}
 (function applyLang(){
  const all=[...BOSSES,ABA_BOSS];all.forEach(b=>{if(!b.pn)b.pn=b.n});
  document.documentElement.lang=DOG?'pt-BR':LANG;
- if(DOG){const a=document.createElement('a');a.className='btn';a.id='bDog';a.href='cachorres.html';a.textContent='🐾 Como ler Cachorrês';$('title').appendChild(a)}
+ if(DOG){const a=document.createElement('a');a.className='btn';a.id='bDog';a.href='cachorres.html';a.textContent='Como ler Cachorrês';$('title').appendChild(a)}
  if(LANG==='ar')document.body.classList.add('rtl');if(['zh','ko'].includes(LANG))document.body.classList.add('cjk');
  if(DICT){const walk=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){if(k!=='id'&&k!=='pn'&&k!=='face'&&k!=='bg'&&k!=='sprite'&&v in DICT)o[k]=DICT[v]}else if(typeof v==='object')walk(v)}};
   [ITEMS,BOSSES,ABA_BOSS,PHASE_LINE,PROLOGO,LIMBO,TUTORIAL,POS_TUTORIAL,INTER,BLACK_DOG].forEach(walk)}
- ['bNew','bCont','bTrailer','bAch','bMP','bCred','credit','fs','shootE','shootP','rotok'].forEach(id=>{const e=$(id);if(e)e.textContent=TR(e.textContent)});
+ ['bNew','bCont','bTrailer','bAch','bMP','bCred','credit','shootE','shootP','rotok'].forEach(id=>{const e=$(id);if(e)e.textContent=TR(e.textContent)});$('fs').innerHTML=`<img class="bic" src="${A('ui_tela_cheia')}" alt="">`+esc(TR('Tela cheia'));
  document.querySelectorAll('.waitlbl,#almaw small').forEach(e=>e.textContent=TR(e.textContent));
  const rt=$('rot').querySelector('div');if(rt&&rt.childNodes[1])rt.childNodes[1].textContent=TR('Gire o celular para jogar deitado.');
- const cur=LANGS.find(l=>l[0]===LANG);$('bLang').textContent='🌐 '+cur[1];
+ const cur=LANGS.find(l=>l[0]===LANG);$('bLang').innerHTML=`<img class="bic" src="${A('ui_idioma')}" alt="">`+esc(TR('Idioma')+': '+cur[1]);
  $('bLang').onclick=async()=>{const c=$('choices');c.classList.add('langs');const i=await choose(LANGS.map(l=>({t:l[1],red:l[0]===LANG})));c.classList.remove('langs');
   if(LANGS[i][0]!==LANG){try{localStorage.setItem('orelha_lang',LANGS[i][0])}catch(e){}location.reload()}};
 })();
