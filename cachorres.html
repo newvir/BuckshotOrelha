@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Como ler Cachorrês: Cachorro Orelha</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: um manual escolar escrito por um cachorro sério demais
+   IDEA: a cartilha do Cachorrês, regra por regra, com tradutor na mão
+   PICTURE: tabelas de cartilha, exemplos tirados do jogo
+   COLOUR and TYPE: preto, amarelo de lâmpada, vermelho; Pixelify Sans + VT323
+   LAYOUT: coluna única de leitura, tradutor no fim */
+:root{color-scheme:dark;--bg:#07080a;--ink:#efe6c8;--lamp:#f2c94c;--blood:#d1322b;--dim:#9a937c;--line:#2c2a22;--panel:#121109}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(242,201,76,.12),transparent 70%),var(--bg);color:var(--ink);font:20px/1.45 'VT323',monospace}
+main{max-width:46rem;margin:0 auto;padding:clamp(20px,4vw,48px) 18px 64px}
+h1,h2{font-family:'Pixelify Sans',sans-serif;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,52px);margin:0 0 .3em}
+h1 span{color:var(--lamp)}
+h2{font-size:clamp(22px,3.6vw,30px);margin:2em 0 .5em;color:var(--lamp)}
+p{margin:.6em 0;max-width:65ch}
+.lead{font-size:23px;color:var(--ink)}
+.dim{color:var(--dim)}
+table{width:100%;border-collapse:collapse;margin:.6em 0;background:var(--panel);border:2px solid var(--line)}
+th,td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:'Pixelify Sans',sans-serif;font-size:16px;color:var(--dim);font-weight:500}
+td b{color:var(--lamp);font-weight:400}
+code{font-family:inherit;color:var(--lamp)}
+.ex{background:var(--panel);border-left:4px solid var(--blood);padding:10px 14px;margin:.8em 0}
+.ex .w{font-size:24px}
+.ex .pt{color:var(--dim);font-style:italic}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:4px 16px}
+textarea{width:100%;min-height:6em;background:#0d0c08;color:var(--ink);border:2px solid var(--lamp);font:inherit;padding:10px;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--blood);outline-offset:2px}
+#out{min-height:3em;background:var(--panel);border:2px solid var(--line);padding:10px 14px;font-size:24px;margin-top:10px;white-space:pre-wrap}
+details{background:var(--panel);border:2px solid var(--line);padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-size:22px;color:var(--ink);min-height:32px}
+summary:focus-visible{outline:2px solid var(--lamp)}
+details p{color:var(--lamp)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:2em}
+a.btn{font-family:'Pixelify Sans',sans-serif;font-size:19px;text-decoration:none;padding:10px 20px;min-height:44px;border:3px solid var(--lamp);color:var(--ink);background:#1b1a14;box-shadow:0 4px 0 #000}
+a.btn:hover,a.btn:focus-visible{background:var(--lamp);color:#111;outline:none}
+a.btn.red{background:var(--blood);border-color:#ff8a7a;color:#fff}
+footer{color:var(--dim);margin-top:3em;font-size:17px}
+</style>
+</head>
+<body>
+<main>
+<h1>Como ler <span>Cachorrês</span></h1>
+<p class="lead">O idioma oficial do Subsolo, segundo o próprio Orelha. Parece só latido. Não é. Tem gramática, tem dicionário e tem regra. Pouca, porque cachorro não tem paciência.</p>
+<p class="dim"><span id="motto"></span> Em português: "Isso não é piada."</p>
+
+<h2>Regra 1: palavras sagradas não latem</h2>
+<p>Algumas palavras são importantes demais para virar latido. Elas aparecem do jeito que são, e é por elas que você se orienta no meio da frase.</p>
+<div class="grid" id="sacred"></div>
+
+<h2>Regra 2: o dicionário do cachorro</h2>
+<p>Coisas que todo cachorro conhece têm um latido próprio. Sempre o mesmo. Decore estas e você já entende metade de qualquer briga.</p>
+<table><thead><tr><th>Português</th><th>Cachorrês</th></tr></thead><tbody id="lex"></tbody></table>
+
+<h2>Regra 3: o resto vira latido do tamanho da palavra</h2>
+<p>Toda outra palavra guarda a <b style="color:var(--lamp);font-weight:400">primeira letra</b> e troca o resto por um latido. O latido tem o tamanho da palavra: palavra pequena, latido pequeno.</p>
+<table>
+<thead><tr><th>Letras na palavra</th><th>Latido</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td>1 a 2</td><td>letra + <b>ip</b></td><td>de → <b>dip</b>, é → <b>éip</b></td></tr>
+<tr><td>3</td><td>letra + <b>arf</b></td><td>tem → <b>tarf</b></td></tr>
+<tr><td>4</td><td>letra + <b>auau</b></td><td>hoje → <b>hauau</b></td></tr>
+<tr><td>5</td><td>letra + <b>rrrau</b></td><td>conta → <b>crrrau</b></td></tr>
+<tr><td>6 ou mais</td><td>letra + <b>a</b> + um <b>u</b> para cada letra depois da quarta + <b>f</b></td><td>outros (6) → <b>oauuf</b><br>princípio (9) → <b>pauuuuuf</b></td></tr>
+</tbody></table>
+<p>Para saber o tamanho de uma palavra longa, conte os <code>u</code> e some 4.</p>
+
+<h2>Regra 4: o humor do latido</h2>
+<p>Pontuação não muda: um ponto de interrogação continua sendo uma cabeça inclinada. Palavra gritada é latido gritado, então MAIÚSCULA continua MAIÚSCULA. Número continua número, porque o tambor não espera ninguém.</p>
+
+<h2>Lendo de verdade</h2>
+<p>Falas do jogo, em Cachorrês e em português.</p>
+<div id="examples"></div>
+
+<h2>Teste: o que eles disseram?</h2>
+<p>Tente decifrar antes de abrir.</p>
+<div id="quiz"></div>
+
+<h2>Tradutor de bolso</h2>
+<p>Escreva em português e veja o Orelha latir.</p>
+<label for="in" class="dim">Seu texto</label>
+<textarea id="in">Vem cá, Orelha. Hoje tem arroz com ovo. Não conta pros outros cachorros.</textarea>
+<div id="out" aria-live="polite"></div>
+
+<h2>Modo Cachorrês raiz</h2>
+<p>No jogo, o idioma <b style="color:var(--lamp);font-weight:400">Cachorrês (au au)</b> mostra a legenda em português embaixo de cada latido. Quando você já estiver lendo sem ajuda, escolha <b style="color:var(--lamp);font-weight:400">Cachorrês raiz (sem legenda)</b> no botão 🌐 da tela inicial. Aí é só você e os latidos.</p>
+
+<div class="row">
+  <a class="btn red" href="index.html">Voltar para a mesa</a>
+  <a class="btn" href="trailer.html">Trailer</a>
+</div>
+<footer>Criado por Kirk. Revisão gramatical: Orelha, que não sabe ler.</footer>
+</main>
+<script>
+/* ---------- Cachorrês: regras ----------
+ 1) palavras sagradas nunca latem (nomes, osso, VIVA, VAZIA)
+ 2) dicionário fixo (não=grr, comida=nhac...)
+ 3) o resto: primeira letra + latido do tamanho da palavra
+    1-2 letras: +ip  3: +arf   4: +auau   5: +rrrau   6+: +a, u's (letras-4), f */
+const DOG_SACRED=['dona','cida','orelha','suri','osso','ossos','viva','vazia','adolfão','stalino','maozinha','benito','saddam','jeffrey','kimzinho','pablo','osama','junção','kirk'];
+const DOG_LEX={'não':'grr','sim':'arf!','comida':'nhac','arroz':'nhac','ração':'nhac','fome':'nhac?','chuva':'ploc','medo':'cainn','humano':'bípede','humanos':'bípedes','gente':'bípedes','pessoa':'bípede','pessoas':'bípedes','morte':'uuuuh','morrer':'uuuuh','morreu':'uuuuh','porta':'toc','arma':'bam','revólver':'bam','tiro':'bam','bala':'bam','cápsula':'bam','eu':'au','você':'vuf','cachorro':'au-au','cachorrinho':'au-au','cachorros':'au-aus','gato':'pfff','carinho':'*abana*','amor':'*abana*','dorme':'zzz','dormir':'zzz','obrigado':'*lambida*','obrigada':'*lambida*','casa':'caminha','pano':'paninho'};
+function dogWord(w){const lw=w.toLowerCase();if(DOG_SACRED.includes(lw))return w;
+ const up=w.length>1&&w===w.toUpperCase();let o=DOG_LEX[lw];
+ if(!o){const f=w[0],n=[...w].length;o=n<=2?f+'ip':n===3?f+'arf':n===4?f+'auau':n===5?f+'rrrau':f+'a'+'u'.repeat(n-4)+'f';
+  if(!up)return o}
+ if(up)return o.toUpperCase();if(w[0]!==w[0].toLowerCase())return o[0].toUpperCase()+o.slice(1);return o}
+function dogify(s){return s?s.replace(/[A-Za-zÀ-ÿ]+/g,dogWord):s}
+window.dogify=dogify;window.DOG_LEX=DOG_LEX;window.DOG_SACRED=DOG_SACRED;
+
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+$('sacred').innerHTML=DOG_SACRED.map(w=>`<div>${esc(cap(w))}</div>`).join('');
+const groups={};for(const [k,v] of Object.entries(DOG_LEX))(groups[v]=groups[v]||[]).push(k);
+$('lex').innerHTML=Object.entries(groups).map(([v,ks])=>`<tr><td>${esc(ks.join(', '))}</td><td><b>${esc(v)}</b></td></tr>`).join('');
+const EX=[['DONA CIDA','Vem cá, Orelha. Hoje tem arroz com ovo.'],['ADOLFÃO','É UMA QUESTÃO DE PRINCÍPIO!'],['ORELHA','Minha cama era uma caixa de papelão. Nunca precisei alinhar nada.'],['SURI','Você não precisa continuar olhando pras cinzas.'],['KIMZINHO','Hihi! Posso apertar o botão de novo?']];
+$('examples').innerHTML=EX.map(([w,t])=>`<div class="ex"><div class="dim">${esc(w)}</div><div class="w">${esc(dogify(t))}</div><div class="pt">${esc(t)}</div></div>`).join('');
+const Q=['Eu não tinha nome antes dela.','Não. Você me machucou.','A Dona Cida tinha uma casa pequena.','Ninguém ganha. Só tem a próxima cápsula.'];
+$('quiz').innerHTML=Q.map(t=>`<details><summary>${esc(dogify(t))}</summary><p>${esc(t)}</p></details>`).join('');
+$('motto').textContent=dogify('Isso não é piada.');
+const upd=()=>{$('out').textContent=dogify($('in').value)};$('in').addEventListener('input',upd);upd();
+</script>
+</body>
+</html>

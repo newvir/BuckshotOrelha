@@ -8,7 +8,7 @@ Funciona no PC e no celular (deitado). Não precisa instalar nada: é só abrir 
 ## Como publicar no GitHub Pages
 
 1. Crie um repositório novo no GitHub (por exemplo `cachorro-orelha`). Pode ser público ou privado (privado só funciona com Pages em contas pagas).
-2. Envie TODO o conteúdo desta pasta pra raiz do repositório: `index.html`, a pasta `assets` inteira, `.nojekyll` e este `README.md`.
+2. Envie TODO o conteúdo desta pasta pra raiz do repositório: `index.html`, `i18n.js`, `trailer.html`, `cachorres.html`, a pasta `assets` inteira, `.nojekyll` e este `README.md`.
    - Pelo site: botão "Add file" > "Upload files" e arraste os arquivos e a pasta `assets`. O site aceita no máximo 100 arquivos por envio, e o projeto tem 157: envie em 2 vezes (primeiro `index.html`, `.nojekyll`, `README.md` e `assets/audio`; depois o resto da pasta `assets`).
    - Pelo terminal:
      ```
@@ -40,3 +40,9 @@ Depois acesse `http://localhost:8000`.
 - `assets/audio/`: músicas (`musica_*.mp3`). Efeitos opcionais: `sfx_tiro`, `sfx_vazia`, `sfx_item`, `sfx_embaralhar`, `sfx_cura`, `sfx_vitoria`, `sfx_derrota`, `sfx_clique` (.mp3). Sem eles, o jogo gera sons simples sozinho.
 
 O progresso fica salvo no navegador de quem joga.
+
+## Idiomas
+
+No botão 🌐 da tela inicial: Português, English, Deutsch, Русский, 中文, Italiano, العربية, 한국어, Español, Cachorrês (com legenda) e Cachorrês raiz (sem legenda). A escolha fica salva no navegador. As traduções ficam em `i18n.js`; sem esse arquivo o jogo roda em português.
+
+A página `cachorres.html` ensina a ler o Cachorrês e tem um tradutor.

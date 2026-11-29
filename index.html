@@ -211,6 +211,19 @@ button{font-family:'Pixelify Sans',sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#beam,#haloglow{animation:none}}
 @media (prefers-reduced-motion:reduce){#enemy,#orelha,#csprite,#face,#bg.kb,#flicker,#rain{animation:none!important}}
 @media (prefers-reduced-motion:reduce){#stage.shake{animation:none}#flash.on{animation-duration:.01s}}
+/* idiomas */
+body,#stage{font-family:'VT323','Pixelify Sans',"Noto Sans SC","Noto Sans KR","Noto Sans Arabic","Noto Sans",system-ui,monospace}
+.rtl #dlg #txt,.rtl #dlg #who,.rtl #choices,.rtl #readout,.rtl #tip,.rtl #center-text,.rtl #bubble,.rtl #thought{direction:rtl;unicode-bidi:plaintext}
+.cjk #txt,.cjk #bubble,.cjk #thought,.cjk #msg,.cjk #tip{letter-spacing:.02em;line-height:1.35}
+#txt .sub{display:block;margin-top:.5cqw;font-size:.72em;color:var(--dim);font-style:italic}
+#bubble .sub,#thought .sub{display:block;font-size:.75em;opacity:.75}
+#choices.langs{display:none;flex-direction:row;flex-wrap:wrap;justify-content:center;width:60cqw;z-index:30}
+#choices.langs.on{display:flex}
+#choices.langs .btn{flex:0 0 17cqw}
+#choices{z-index:30}
+#orelha.cold{filter:saturate(.5) brightness(.88)}
+#bDog{position:absolute;left:1.4cqw;bottom:5.6cqw;font-size:1.5cqw;text-decoration:none}
+#bLang{position:absolute;left:1.4cqw;bottom:1.4cqw;font-size:1.6cqw}
 </style>
 </head>
 <body>
@@ -256,6 +269,7 @@ button{font-family:'Pixelify Sans',sans-serif;cursor:pointer}
     </div>
     <div id="credit">Criado por Kirk</div>
     <button class="btn" id="fs">Tela cheia</button>
+    <button class="btn" id="bLang">🌐 Idioma</button>
   </div>
   <button class="btn" id="mute" aria-label="Som">♪</button>
   <div id="flash" class="layer"></div>
@@ -264,6 +278,7 @@ button{font-family:'Pixelify Sans',sans-serif;cursor:pointer}
   <div id="choices"></div>
   <div id="center-text"></div>
 </div>
+<script src="i18n.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -278,6 +293,34 @@ const stage=$('stage');
 const AU='assets/audio/';
 const SFX={live:'sfx_tiro',blank:'sfx_vazia',item:'sfx_item',shuffle:'sfx_embaralhar',heal:'sfx_cura',win:'sfx_vitoria',lose:'sfx_derrota',click:'sfx_clique'};
 const sfxEl={};Object.entries(SFX).forEach(([k,n])=>{const a=new Audio();a.preload='auto';a.src=AU+n+'.mp3';a.onerror=()=>{a.dead=1};sfxEl[k]=a});
+/* ---------- idioma ---------- */
+const LANGS=[['pt','Português'],['en','English'],['de','Deutsch'],['ru','Русский'],['zh','中文'],['it','Italiano'],['ar','العربية'],['ko','한국어'],['es','Español'],['dog','Cachorrês (au au)'],['dog2','Cachorrês raiz (sem legenda)']];
+let LANG='pt';try{LANG=localStorage.getItem('orelha_lang')||'pt'}catch(e){}
+if(!LANGS.some(l=>l[0]===LANG))LANG='pt';
+const DICT=(window.I18N||{})[LANG]||null,TPLL=(window.I18N_TPL||{})[LANG],SHORTL=(window.I18N_SHORT||{})[LANG]||{};
+const DOGUI={'Atirar no réu':'Morder o réu','Atirar em mim':'Morder o próprio rabo','Novo jogo':'Novo latido','Continuar':'Continuar farejando','Vez do réu…':'Vez do réu… grrr','Sua vez.':'Sua vez. Au!','Embaralhado.':'Embaralhado. Rrrr.','Tela cheia':'Tela cheia (au)','Vazia.':'Vazia. Ufa, au.','VIVA!':'VIVA! CAINNN!','O Orelha caiu.':'O Orelha caiu. Cainnn...','Escolha um item para começar.':'Fareja um item pra começar.'};
+const DOG=LANG==='dog'||LANG==='dog2',SUB=LANG==='dog';
+function TR(s){if(typeof s!=='string'||!s)return s;
+ if(DOG)return DOGUI[s]||s;
+ if(!DICT)return s;if(s in DICT)return DICT[s];
+ if(TPLL)for(const [re,k,sp] of (window.I18N_PAT||[])){const m=s.match(re);if(!m)continue;
+  const v={};let you=false,j=1;
+  for(const c of sp){const g=m[j++];
+   if(c==='w'){if(/^(Você|você)$/.test(g))you=true;v.w=SHORTL[g]||g}
+   else if(c==='t')(v.a?v.b=TR(g):v.a=TR(g));
+   else if(c==='L')v.a=g.split(', ').map(TR).join(', ');
+   else if(c==='b'&&k==='k24')v.b=TPLL[g]||g;
+   else if(c==='d')v.c=g;
+   else if(!v.a)v.a=g;else v.b=g}
+  if(sp==='nt'){v.a=m[1];v.b=TR(m[2])}
+  if(sp==='wt'||sp==='wi')v.a=sp==='wt'?TR(m[2]):m[2];
+  const t=(you&&TPLL[k+'y'])||TPLL[k];if(!t)return s;
+  return t.replace(/\{(\w)\}/g,(_,x)=>v[x]??'')}
+ return s}
+const L=TR;
+function SN(b){const n=b.pn||b.n;return n.startsWith('A Junção')?'A Junção':n.split(' ')[0]}
+if(typeof dogify!=='function')window.dogify=s=>s;
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 let muted=false;try{muted=localStorage.getItem('orelha_mute')==='1'}catch(e){}
 const music=new Audio();music.loop=true;music.volume=.25;let musKey='';
 music.onerror=()=>{musKey=''};
@@ -378,23 +421,24 @@ function say(who,text,o={}){return new Promise(res=>{
  if(o.bg)setBg(o.bg);
  const cs=$('csprite');if(o.sprite!==undefined){if(o.sprite){cs.src=A(o.sprite);cs.style.display='block'}else cs.style.display='none'}
  const f=$('face');if(o.face){f.src=A(o.face);f.style.display='block';dlg.classList.remove('noface')}else{f.style.display='none';dlg.classList.add('noface')}
- $('who').textContent=who||'';const t=$('txt');t.className=o.think?'think':'';
+ text=TR(text)||'';const orig=text,dg=DOG&&text.trim().length>1;const sub=dg&&SUB?text:'';if(dg)text=dogify(text);
+ $('who').textContent=TR(who)||'';const t=$('txt');t.className=o.think?'think':'';
  dlg.classList.add('on');let i=0;t.textContent='';$('more').style.visibility='hidden';
  const iv=setInterval(()=>{i++;t.textContent=text.slice(0,i);if(i>=text.length)done()},22);
- function done(){clearInterval(iv);t.textContent=text;typing=null;$('more').style.visibility='visible';advance=()=>{dlg.classList.remove('on');res()}}
+ function done(){clearInterval(iv);t.textContent=text;if(sub){const s=document.createElement('span');s.className='sub';s.textContent=sub;t.appendChild(s)}typing=null;$('more').style.visibility='visible';advance=()=>{dlg.classList.remove('on');res()}}
  typing=done;
 })}
 async function scene(steps){for(const s of steps){if(s.black){await black(true);await sleep(s.ms||900);if(s.text)await bigText(s.text,s.small);continue}
  if(s.unblack){await black(false);continue}
  if(s.bg&&!s.who){setBg(s.bg);continue}
  await say(s.who,s.t,s)}$('csprite').style.display='none'}
-function choose(opts){return new Promise(res=>{const c=$('choices');c.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.className='btn'+(o.red?' red':'');b.textContent=o.t;b.onclick=()=>{c.classList.remove('on');res(i)};c.appendChild(b)});c.classList.add('on');c.querySelector('button').focus()})}
+function choose(opts){return new Promise(res=>{const c=$('choices');c.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.className='btn'+(o.red?' red':'');b.textContent=TR(o.t);b.dataset.src=o.t;b.onclick=()=>{c.classList.remove('on');res(i)};c.appendChild(b)});c.classList.add('on');c.querySelector('button').focus()})}
 function setBg(n){$('bg').src=A(n);$('rain').classList.toggle('on',['cs01','cs02','cena_prologo_rua'].includes(n))}
 function flyAt(el,cls,html,dx=0,dy=0){const r=el.getBoundingClientRect(),R=stage.getBoundingClientRect();const d=document.createElement('div');d.className='fly '+cls;d.innerHTML=html;d.style.left=((r.left+r.width/2-R.left)/R.width*100+dx)+'%';d.style.top=((r.top+r.height/3-R.top)/R.height*100+dy)+'%';stage.appendChild(d);setTimeout(()=>d.remove(),1300);return d}
 function dmgPop(t,n,heal){flyAt(t==='p'?$('orelha'):$('enemy'),'dmg'+(heal?' heal':''),(heal?'+':'-')+n,-2,0)}
 function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function black(on){$('black').classList.toggle('on',on);return sleep(800)}
-function bigText(t,small){return new Promise(res=>{const c=$('center-text');c.innerHTML='';const d=document.createElement('div');d.textContent=t;if(small){const s=document.createElement('small');s.textContent=small;d.appendChild(s)}c.appendChild(d);c.classList.add('on');const go=()=>{c.classList.remove('on');c.onclick=null;res()};setTimeout(()=>{c.onclick=go},500)})}
+function bigText(t,small){return new Promise(res=>{const c=$('center-text');c.innerHTML='';const d=document.createElement('div');d.textContent=TR(t);if(small){const s=document.createElement('small');s.textContent=TR(small);d.appendChild(s)}c.appendChild(d);c.classList.add('on');const go=()=>{c.classList.remove('on');c.onclick=null;res()};setTimeout(()=>{c.onclick=go},500)})}
 
 const O=(t)=>({who:'ORELHA',t,think:1});
 const B=(t,face='aba_desinteresse')=>({who:'SURI',t,face});
@@ -462,21 +506,21 @@ async function addCorr(d){const o=S.corr;S.corr=Math.max(0,Math.round((o+d)*2)/2
  if(o<4&&S.corr>=4){msg('⚠ A alma do Orelha está rachando (4 de 6).');await thought('Algo rachou dentro de mim.',true,2200)}
  else if(o<5&&S.corr>=5){msg('⚠ Mais um item roubado e talvez não tenha volta (5 de 6).');await thought('Eu tô virando um deles?',true,2200)}}
 function topUse(){const t=Object.entries(S.uses).sort((a,b)=>b[1]-a[1])[0];return t&&t[0]}
-function setOrelha(e){$('orelha').src=A('orelha_f'+phase()+'_'+e)}
+function setOrelha(e){$('orelha').src=A('orelha_f'+phase()+'_'+e);$('orelha').classList.toggle('cold',phase()>=4)}
 const IMGOK={};function hasImg(n){if(n in IMGOK)return IMGOK[n];IMGOK[n]=false;const i=new Image();i.onload=()=>IMGOK[n]=true;i.src=A(n);return false}
 function enemyImg(pose){const b=F.boss;const id=b.id;if(pose==='si_mesmo'){const n=id+'_si_mesmo';if(hasImg(n)){$('enemy').src=A(n);return}pose='atirando'}$('enemy').src=A(id==='aba'?ABA_FACE[pose]:id+'_'+pose)}
 function renderHp(el,s){const prev=+(el.dataset.hp||s.hp);el.innerHTML=Array.from({length:s.max},(_,i)=>`<img class="${i<prev&&i>=s.hp?'lost':''}" src="${A(i<s.hp?'ui_vida':'ui_vida_perdida')}" alt="">`).join('');el.dataset.hp=s.hp}
 let sel=-1;
 function render(){
  renderHp($('eHp'),F.e);renderHp($('pHp'),F.p);
- $('eName').textContent=F.boss.n;
+ $('eName').textContent=TR(F.boss.n);
  $('eItems').innerHTML=F.e.items.map((i,k)=>`<div class="slot${k>=(F.eShown||0)?' pop':''}" data-k="${k}" title="${ITEMS[i].n}"><img src="${A(IMG[i])}" alt="${ITEMS[i].n}"></div>`).join('');
  F.eShown=F.e.items.length;const pi=$('pItems');pi.innerHTML='';const pShown=F.pShown||0;F.pShown=F.p.items.length;
  F.p.items.forEach((it,k)=>{const b=document.createElement('button');b.className='slot'+(ITEMS[it].x?' stolen':'')+(k===sel?' sel':'')+(k>=pShown?' pop':'');b.setAttribute('aria-label',ITEMS[it].n);b.innerHTML=`<img src="${A(IMG[it])}" alt="">`;b.onclick=()=>clickItem(k);pi.appendChild(b)});
- const sh=$('shells');sh.innerHTML=F.shells.map((s,k)=>{const kn=F.pk[k];const nx=k===0?' nx':'';return kn?`<span class="cap${nx} ${kn==='L'?'v':'z'}"><img src="${A(kn==='L'?'ui_capsula_viva':'ui_capsula_vazia')}" alt="${kn==='L'?'viva':'vazia'}"><b>${kn==='L'?'VIVA':'VAZIA'}</b></span>`:`<span class="cap${nx}"><div class="unk"></div></span>`}).join('');
- const nk=F.pk[0];$('next').className=nk?(nk==='L'?'on v':'on z'):'';$('next').textContent=nk?(nk==='L'?'PRÓXIMA: VIVA':'PRÓXIMA: VAZIA'):'';
- const L=F.shells.filter(s=>s==='L').length;
- $('info').textContent=`Tambor: ${F.shells.length} · carregadas ${F.liveKnown} vivas / ${F.blankKnown} vazias`+(F.p.dbl?' · Peito ativo (2 de dano)':'')+(F.p.shield?' · Bigode de Aço ativo':'');
+ const sh=$('shells');sh.innerHTML=F.shells.map((s,k)=>{const kn=F.pk[k];const nx=k===0?' nx':'';return kn?`<span class="cap${nx} ${kn==='L'?'v':'z'}"><img src="${A(kn==='L'?'ui_capsula_viva':'ui_capsula_vazia')}" alt="${kn==='L'?'viva':'vazia'}"><b>${L(kn==='L'?'VIVA':'VAZIA')}</b></span>`:`<span class="cap${nx}"><div class="unk"></div></span>`}).join('');
+ const nk=F.pk[0];$('next').className=nk?(nk==='L'?'on v':'on z'):'';$('next').textContent=nk?L(nk==='L'?'PRÓXIMA: VIVA':'PRÓXIMA: VAZIA'):'';
+ 
+ $('info').textContent=`${L('Tambor')}: ${F.shells.length} · ${L('carregadas')} ${F.liveKnown} ${L('vivas')} / ${F.blankKnown} ${L('vazias')}`+(F.p.dbl?' · '+L('Peito ativo (2 de dano)'):'')+(F.p.shield?' · '+L('Bigode de Aço ativo'):'');
  $('almaw').style.display=F.tut?'none':'flex';
  $('alma').innerHTML=Array.from({length:CORR_LIMIT},(_,i)=>`<i class="${S.corr>=i+1?'on':S.corr>=i+.5?'half':''}"></i>`).join('');
  $('orelha').style.borderColor=S.corr>=5?'#8a1c16':S.corr>=3?'#6a4214':'#1f1f1a';
@@ -484,10 +528,10 @@ function render(){
  $('shootE').disabled=!my;$('shootP').disabled=!my;$('actions').classList.toggle('wait',!my);
  pi.querySelectorAll('button').forEach(b=>b.disabled=!my);
 }
-function msg(t){$('msg').textContent=t}
-$('eItems').addEventListener('click',e=>{const sl=e.target.closest('.slot');if(!sl||!F)return;const it=F.e.items[+sl.dataset.k];if(!it)return;$('tip').textContent=`Item do réu · ${ITEMS[it].n}: ${ITEMS[it].d}`;$('tip').classList.add('on');clearTimeout(window.__tipT);window.__tipT=setTimeout(()=>$('tip').classList.remove('on'),3500)});
-async function bubble(t,ms=1700){if(!t)return;const b=$('bubble');b.textContent=t;b.classList.add('on');await sleep(ms);b.classList.remove('on')}
-async function thought(t,voice,ms=2200){const el=$('thought');el.textContent=t;el.classList.toggle('voice',!!voice);el.classList.add('on');await sleep(ms);el.classList.remove('on')}
+function msg(t){$('msg').textContent=TR(t)}
+$('eItems').addEventListener('click',e=>{const sl=e.target.closest('.slot');if(!sl||!F)return;const it=F.e.items[+sl.dataset.k];if(!it)return;$('tip').textContent=`${L('Item do réu')} · ${ITEMS[it].n}: ${ITEMS[it].d}`;$('tip').classList.add('on');clearTimeout(window.__tipT);window.__tipT=setTimeout(()=>$('tip').classList.remove('on'),3500)});
+async function bubble(t,ms=1700){if(!t)return;const b=$('bubble');t=TR(t);if(DOG&&t.length>1){b.innerHTML=esc(dogify(t))+(SUB?'<span class=sub>'+esc(t)+'</span>':'');ms+=500}else b.textContent=t;b.classList.add('on');await sleep(ms);b.classList.remove('on')}
+async function thought(t,voice,ms=2200){const el=$('thought');t=TR(t);if(DOG&&t.length>1){el.innerHTML=esc(dogify(t))+(SUB?'<span class=sub>'+esc(t)+'</span>':'')}else el.textContent=t;el.classList.toggle('voice',!!voice);el.classList.add('on');await sleep(ms);el.classList.remove('on')}
 function fx(red){const f=$('flash');f.classList.toggle('red',red);f.classList.remove('on');void f.offsetWidth;f.classList.add('on');if(red){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}}
 
 function fight(boss){return new Promise(resolve=>{
@@ -527,20 +571,21 @@ async function newRound(){
  if(F.boss.id==='saddam'&&F.e.hp<=2&&(F.holes||0)<2&&F.e.items.filter(i=>i==='buraco').length<2)F.e.items.push('buraco');
  msg('Embaralhado.');render();await sleep(700);
  // especiais
- if(F.boss.id==='maozinha'&&F.round>1&&F.round%2===1&&F.p.items.length){const k=rnd(F.p.items.length);const it=F.p.items.splice(k,1)[0];render();await bubble(F.boss.confisca,2000);msg(`Maozinha confiscou: ${ITEMS[it].n}`);await sleep(900)}
+ if(F.boss.id==='maozinha'&&F.round>1&&F.round%2===1&&F.p.items.length){const k=rnd(F.p.items.length);const it=F.p.items.splice(k,1)[0];render();await bubble(F.boss.confisca,2000);msg(`Maozinha confiscou: ${ITEMS[it].n}`);await sleep(900);await ev('confisca',1)}
  if(F.boss.id==='jeffrey'){
   if(F.dealSteal){for(let k=0;k<1&&F.p.items.length;k++){const it=F.p.items.splice(rnd(F.p.items.length),1)[0];if(F.e.items.length<6)F.e.items.push(it)}F.dealSteal=0;render();await bubble('O trato tem juros, cachorrinho.',2000)}
-  if(F.round%2===1){await bubble(F.boss.deal,1600);const c=await choose([{t:'Aceitar o trato (+1 item e +1 vida agora, ele cobra depois)'},{t:'Recusar',red:1}]);
-   if(c===0){if(F.p.items.length<6)F.p.items.push(pick(BASE));F.p.hp++;if(F.p.hp>F.p.max)F.p.max=F.p.hp;dmgPop('p',1,1);F.dealSteal=1;await addCorr(1);render();await bubble('Ótimo. Eu cobro depois.',1500)}else await bubble('Que pena. Eu sempre consigo o que quero.',1500)}
+  if(F.round%2===1){if(!F.usedEv||!F.usedEv.dealIntro)await ev('dealIntro',1);else await bubble(F.boss.deal,1600);const c=await choose([{t:'Aceitar o trato (+1 item e +1 vida agora, ele cobra depois)'},{t:'Recusar',red:1}]);
+   if(c===0){if(F.p.items.length<6)F.p.items.push(pick(BASE));F.p.hp++;if(F.p.hp>F.p.max)F.p.max=F.p.hp;dmgPop('p',1,1);F.dealSteal=1;S.deal=1;await addCorr(1);render();if(!(await ev('dealYes',1)))await bubble('Ótimo. Eu cobro depois.',1500)}else if(!(await ev('dealNo',1)))await bubble('Que pena. Eu sempre consigo o que quero.',1500)}
  }
+ if(!F.tut){if(F.round===1)await ev('start',1);else if(F.round===2)await ev('r2',1)}
  F.turn='p';F.busy=false;msg('Sua vez.');tenseFace();render();
 }
-function tenseFace(){const L=F.shells.filter(s=>s==='L').length;setOrelha(L/F.shells.length>.5?'tenso':'neutro')}
+function tenseFace(){const nl=F.shells.filter(s=>s==='L').length;setOrelha(nl/F.shells.length>.5?'tenso':'neutro')}
 
 function clickItem(k){
  if(F.turn!=='p'||F.busy)return;
  const it=F.p.items[k];
- if(sel!==k){sel=k;$('tip').textContent=`${ITEMS[it].n}: ${ITEMS[it].d}${ITEMS[it].x?' (roubado: aumenta a corrupção)':''} Toque de novo para usar.`;$('tip').classList.add('on');render();return}
+ if(sel!==k){sel=k;$('tip').textContent=`${ITEMS[it].n}: ${ITEMS[it].d}${ITEMS[it].x?' '+L('(roubado: aumenta a corrupção)'):''} ${L('Toque de novo para usar.')}`;$('tip').classList.add('on');render();return}
  sel=-1;$('tip').classList.remove('on');
  F.p.items.splice(k,1);
  usePlayer(it);
@@ -558,7 +603,7 @@ async function usePlayer(it){
 }
 async function applyItem(side,it){
  flyAt($('gun'),'',`<img class="itemfly" src="${A(IMG[it])}" alt="">`,-3,-14);
- const me=side==='p'?F.p:F.e,op=side==='p'?F.e:F.p,who=side==='p'?'Você':F.boss.n.split(' ')[0];
+ const me=side==='p'?F.p:F.e,op=side==='p'?F.e:F.p,who=side==='p'?'Você':SN(F.boss);
  const K=side==='p'?F.pk:F.ek;
  switch(it){
   case 'olho':K[0]=F.shells[0];msg(side==='p'?`A próxima cápsula é ${F.shells[0]==='L'?'VIVA':'VAZIA'}.`:`${who} espiou a próxima cápsula.`);break;
@@ -582,7 +627,7 @@ async function applyItem(side,it){
 function enemyHurt(){enemyImg('atingido');$('enemy').classList.add('hit');setTimeout(()=>{$('enemy').classList.remove('hit');if(F&&F.e.hp>0)enemyImg('neutro')},700)}
 
 async function shoot(side,target){
- F.busy=true;render();
+ F.busy=true;F.tc=(F.tc||0)+1;render();const evq=[];
  const me=side==='p'?F.p:F.e,tg=target==='p'?F.p:F.e;
  $('gun').className=side==='e'?'held':(target==='e'?'toE':'toP');
  if(side==='e'){enemyImg(target==='e'?'si_mesmo':'atirando');$('enemy').classList.add('shooting')}
@@ -594,14 +639,16 @@ async function shoot(side,target){
  if(s==='L'){let dmg=me.dbl?2:1;me.dbl=0;if(tg.shield){tg.shield=0;dmg=0}
   tg.hp=Math.max(0,tg.hp-dmg);fx(true);snd('live');if(dmg)dmgPop(target,dmg);
   msg(dmg===0?'O Bigode de Aço segurou o tiro!':dmg===2?'VIVA! 2 de dano!':'VIVA!');
-  if(target==='p'){setOrelha('ferido');if(side==='e')await bubble(F.boss.hit,1500);else await thought('...burro.')}
-  else{enemyHurt();setOrelha('sorriso');await bubble(F.boss.id==='juncao'&&!F.p2?(BOSSES[F.hurtIdx++%9].dead):F.boss.hurt,1500);if(F.boss.id==='juncao'&&!F.p2&&F.e.hp>0&&F.e.hp<=3)F.p2pending=1}
+  if(target==='p'){setOrelha('ferido');if(side==='e'){await bubble(F.boss.hit,1500);if(dmg)evq.push('pHurt')}else await thought('...burro.')}
+  else{enemyHurt();setOrelha('sorriso');await bubble(F.boss.id==='juncao'&&!F.p2?(BOSSES[F.hurtIdx++%9].dead):F.boss.hurt,1500);if(F.boss.id==='juncao'&&!F.p2&&F.e.hp>0&&F.e.hp<=3)F.p2pending=1;if(side==='p'&&dmg)evq.push('eHurt')}
+  if(F.e.hp===1&&target==='e'&&dmg)evq.push('eLow');if(F.p.hp===1&&target==='p'&&dmg)evq.push('pLow');
  }else{me.dbl=0;fx(false);snd('blank');msg('Vazia.');
-  if(side===target){extra=true;if(side==='e')await bubble(F.boss.self,1500)}
+  if(side===target){extra=true;if(side==='e'){await bubble(F.boss.self,1500);evq.push('selfBlank')}}else if(side==='e')evq.push('eMiss');
  }
  $('gun').className='';
  $('enemy').classList.remove('shooting');
  if(side==='e'&&F.e.hp>0)enemyImg('neutro');
+ if(F.e.hp>0&&F.p.hp>0&&!F.p2pending)for(const n of evq){if(await ev(n))break}
  await sleep(600);
  if(checkEnd())return;
  if(F.p2pending){F.p2pending=0;await juncaoFury();return}
@@ -629,7 +676,7 @@ function checkEnd(){
 async function enemyTurn(){
  F.busy=true;render();await sleep(700);
  const b=F.boss,e=F.e;
- if(e.collar){e.collar=0;msg(`A coleira obriga ${b.n.split(' ')[0]} a atirar em si mesmo.`);await sleep(900);return shoot('e','e')}
+ if(e.collar){e.collar=0;msg(`A coleira obriga ${SN(b)} a atirar em si mesmo.`);await sleep(900);return shoot('e','e')}
  // itens
  if(e.noItems){e.noItems=0;msg('Itens proibidos neste turno.');await sleep(700)}
  else{
@@ -640,11 +687,12 @@ async function enemyTurn(){
    if(b.id!=='aba'||Math.random()<.5)await bubble(b.item,1200);
    await applyItem('e',it);
    if(checkEnd())return;
+   await ev(it==='osso'?'eHeal':'item_'+it);
    if(it==='buraco'){F.busy=false;msg('Sua vez.');render();return}
    if(!F.shells.length){await sleep(400);F.turn='p';return newRound()}
   }
  }
- if(b.speech){await bubble(pick(b.speech),1400)}
+ if(b.speech&&Math.random()<.6){if(!(await ev('speech',1)))await bubble(pick(b.speech),1400)}
  // decisão
  const kn=F.ek[0];
  const L=F.shells.filter(s=>s==='L').length,T=F.shells.length;
@@ -653,7 +701,7 @@ async function enemyTurn(){
  if(b.id==='pablo')thr=F.round<=2?.75:.30;
  if(F.p2)thr=.4;
  if(kn)target=kn==='L'?'p':'e';
- else if(b.id==='adolfao'&&L===T-L){msg('DESORDEM DETECTADA: vivas e vazias iguais. Ele sempre atira em você.');await bubble('Desordem! Números iguais! Inaceitável!',1500);target='p'}
+ else if(b.id==='adolfao'&&L===T-L){msg('DESORDEM DETECTADA: vivas e vazias iguais. Ele sempre atira em você.');await bubble('Desordem! Números iguais! Inaceitável!',1500);await ev('desordem',1);target='p'}
  else if(b.id==='stalino')target=p<.25?'e':'p';
  else if((b.id==='kimzinho'&&Math.random()<.22)||(b.tut&&Math.random()<.3))target=Math.random()<.5?'p':'e';
  else target=p>=thr?'p':'e';
@@ -685,7 +733,10 @@ $('shootP').onclick=()=>{if(F&&F.turn==='p'&&!F.busy){sel=-1;$('tip').classList.
 
 async function win(){
  snd('win');enemyImg('derrotado');setOrelha('vitoria');await bubble(F.boss.dead,2200);
- $('enemy').classList.add('sink');await sleep(1200);
+ const D=!F.tut&&DEATH[F.boss.id];
+ if(D){msg(D[0]);await sleep(1800);$('enemy').classList.add('sink');await sleep(1200);msg('');
+  if(D[1]){const ph=phase();await thought(ph>=4&&F.boss.id!=='benito'?'Próximo.':D[1],false,Math.min(3800,1400+TR(D[1]).length*40))}await sleep(900)}
+ else{$('enemy').classList.add('sink');await sleep(1200)}
  $('hud').classList.remove('on');$('enemy').style.display='none';$('bg').classList.remove('dim');
  const r=F.resolve,res={hp:F.p.hp,max:F.p.max,round:F.round,shots:F.shots,cont:F.cont};F=null;r(res)}
 async function lose(){
@@ -697,19 +748,155 @@ async function lose(){
  await black(true);await bigText('O Orelha sumiu.','Toque para sentar de novo à mesa.');await black(false);
  const r=F.resolve;F=null;r(false)}
 
+/* ---------- narrativa: a transformação do Orelha ---------- */
+const DLG={
+ adolfao:{
+  start:[['e','Não toque na mesa! A posição dos objetos foi calculada!'],['o','Eu só ia coçar a pata.'],['e','Não existe coçar a pata fora do momento apropriado!'],['o','Na rua ninguém ligava pra essas coisas.']],
+  r2:[['o','Ele vai mesmo perder tempo arrumando a arma?'],['e','O que está olhando? Está perfeitamente alinhada!'],['o','Minha cama era uma caixa de papelão. Nunca precisei alinhar nada.']],
+  item_pente:[['e','A precisão é a mãe da vitória!'],['o','Minha mãe nunca me ensinou a usar pente.'],['e','O quê?'],['o','Nada. Continua aí.']],
+  desordem:[['e','Isto está errado! Tudo está errado!'],['o','É uma cápsula.'],['e','É UMA QUESTÃO DE PRINCÍPIO!'],['o','Você parece cansativo.'],['e','Eu sou um líder!'],['o','Piorou.']]},
+ stalino:{
+  start:[['e','Por que está olhando para mim?'],['o','Porque a gente tá jogando junto.'],['e','Isso é exatamente o que um espião diria.'],['o','Eu sou um cachorro.'],['e','Uma cobertura perfeita.']],
+  r2:[['e','Seu nome já está na minha lista.'],['o','Eu nem tenho sobrenome.'],['e','Todos têm alguma coisa a esconder.'],['o','Eu escondia osso no quintal. Era uma época mais simples.']],
+  selfBlank:[['e','Alguém mexeu na arma.'],['o','Você embaralhou.'],['e','Exatamente. Alguém sabia que eu embaralharia.'],['o','...']],
+  eHurt:[['o','Você consegue descansar alguma vez?'],['e','Descansar é quando seus inimigos estão mortos.'],['o','Parece uma vida muito cansativa.']]},
+ maozinha:{
+  start:[['e','O livro diz que todos são iguais!'],['o','Então por que só você tá sentado na cadeira?'],['e','Porque alguém precisa orientar o povo.'],['o','Ah.'],['e','Entendeu, camarada?'],['o','Não. Mas você parece gostar de explicar.']],
+  confisca:[['e','O que é seu pertence ao povo!'],['o','Eu achei isso no chão.'],['e','Agora pertence à coletividade!'],['o','Você vai roer?'],['e','O quê?'],['o','É. Imaginei que não.']],
+  eHurt:[['e','A história vai lembrar de mim!'],['o','E vai lembrar de quem passou fome?'],['e','A história é escrita pelos vencedores!'],['o','Então talvez ninguém esteja escrevendo sobre eles.']]},
+ benito:{
+  start:[['e','Observe meu perfil! É o perfil de um vencedor!'],['o','Você tem dois lados?'],['e','Naturalmente!'],['o','Deve ser difícil escolher qual olhar no espelho.']],
+  eHurt:[['o','Pelo menos agora você cabe na cadeira.'],['e','INSOLENTE!'],['o','Você perguntou o que eu achava.']],
+  speech:[['e','APLAUDAM! A CORAGEM ESTÁ DIANTE DE VOCÊS!'],['o','Não tem ninguém assistindo.'],['e','Há sempre alguém assistindo!'],['o','Talvez por isso você nunca consiga ficar quieto.']]},
+ saddam:{
+  start:[['e','Este palácio é inviolável.'],['o','Você tem muitas portas?'],['e','Centenas!'],['o','E todas dão pra fora?'],['e','Naturalmente!'],['o','Que desperdício. Bastava uma saída.']],
+  item_buraco:[['o','Vai se esconder de novo?'],['e','É uma retirada estratégica!'],['o','Minha caixa também tinha um buraco. Eu usava pra fugir da chuva.'],['e','Não compare meu palácio com sua caixa!'],['o','Pelo menos a minha não precisava de guarda.']],
+  eLow:[['e','Ninguém vai me encontrar!'],['o','A gente tá sentado na mesma mesa, sabia?'],['e','...'],['o','Tá ficando difícil fingir que você não tá aqui.']]},
+ jeffrey:{
+  dealIntro:[['e','Vamos fazer um trato, cachorrinho. Você parece inteligente.'],['o','A Dona Cida também dizia isso.'],['e','Então sabe reconhecer uma boa oportunidade.'],['o','Ela me dava comida sem pedir nada.'],['e','Que mulher interessante.'],['o','Você não ia gostar dela.']],
+  dealYes:[['e','Ótimo. Gosto de quem sabe negociar. Eu cobro depois.'],['o','Eu tava com pouca vida.'],['e','Não precisa se justificar.'],['o','Não tava falando com você.']],
+  dealNo:[['e','Que pena. Eu sempre consigo o que quero.'],['o','Talvez por isso você não saiba ouvir um não.']],
+  item_ilha:[['e','Não leve para o lado pessoal. São apenas negócios.'],['o','Você sempre chama assim?'],['e','Como?'],['o','Quando tira alguma coisa de alguém.'],['e','É uma maneira muito eficiente de evitar problemas.'],['o','Entendi. Vou lembrar disso.']]},
+ kimzinho:{
+  r2:[['e','Hihi! Posso apertar o botão de novo?'],['o','O que acontece se apertar?'],['e','BUM!'],['o','E depois?'],['e','Hihi! Não sei!'],['o','Claro que não.']],
+  pHurt:[['o','Você tá comemorando?'],['e','Eu ganhei!'],['o','Não. Você me machucou.'],['e','É a mesma coisa!'],['o','Não é.']],
+  item_foguete:[['o','Você sabe o que acontece quando ele explode?'],['e','Fica bonito!'],['o','...'],['o','Você nunca precisou limpar os pedaços.']]},
+ pablo:{
+  start:[['e','Ô, cachorrinho! Aqui todo mundo é família!'],['o','Não gosto quando falam isso.'],['e','Ué, por quê?'],['o','Já ouvi antes.'],['e','Família é importante, mano!'],['o','Então por que sempre tem alguém indo embora?']],
+  r2:[['e','Eu dou casa, comida, oportunidade! O povo me ama!'],['o','A Dona Cida tinha uma casa pequena.'],['e','E daí?'],['o','Ela não precisava cobrar pra alguém gostar dela.']],
+  item_coleira:[['e','Nada pessoal, parceiro.'],['o','Você sempre diz isso antes de machucar alguém?'],['e','É negócio.'],['o','Você fala como se isso deixasse tudo mais limpo.']]},
+ osama:{
+  start:[['e','Antes de começarmos, preciso explicar a história deste conflito...'],['o','Não.'],['e','Como eu dizia...'],['o','Não.'],['e','Você precisa entender o contexto.'],['o','Eu preciso que você atire.']],
+  speech:[['e','Isso me lembra a fita 37...'],['o','Você tem uma fita sobre tudo?'],['e','Naturalmente.'],['o','Tem alguma sobre ficar quieto?'],['e','Essa ainda não foi gravada.'],['o','Uma pena.']],
+  item_tunel:[['e','Sempre existe outra saída.'],['o','Já tentou ficar e enfrentar alguma coisa?'],['e','A retirada é uma estratégia legítima.'],['o','Você chama tudo de estratégia.']]}
+};
+/* falas universais por fase (1 inocente, 2 desconfiado, 3 cruel, 4 vazio) */
+const UNI={
+ pHurt:['Ai! Isso doeu.','Tá bem. Eu ainda tô aqui.','Você vai pagar por isso.','Mais um.'],
+ eHurt:['Acho que foi uma boa jogada.','Não gostou?','Agora você sabe como é.','Menos um.'],
+ eMiss:['Essa foi por pouco.','Você não parece tão confiante agora.','Achei que você fosse melhor nisso.','Próximo.'],
+ eLow:['Só falta uma.','Tá tremendo?','Eu vou gostar dessa.','Acabou.'],
+ pLow:['Dona Cida... me espera mais um pouco.','Ainda não acabou.','Se eu cair, levo você junto.','...'],
+ eHeal:['Ah, não vale.','Pode curar. Não muda nada.','Cura. Assim dura mais.','Tanto faz.']
+};
+const COLD=['Atira.','...','Tanto faz.','Anda logo.'];
+/* mortes: [o que ele faz, o que o Orelha diz] */
+const DEATH={
+ adolfao:['Ele tenta arrumar o bigode enquanto desaparece.','Você planejou até a posição da arma. Só esqueceu que podia perder.'],
+ stalino:['Ele olha para os lados, procurando quem o traiu.','Você passou a vida procurando traidores. Deve ser horrível não achar nenhum quando precisa.'],
+ maozinha:['Ele tenta segurar o Livro Vermelho. As páginas viram cinza.','Você queria ser lembrado por todo mundo. Nem percebeu quem estava esquecendo.'],
+ benito:['Ele abre os braços esperando aplausos. Ninguém responde.','Ele ainda estava esperando aplausos.'],
+ saddam:['Ele tenta alcançar um buraco no chão antes de sumir.','Você construiu esconderijos a vida inteira. Nunca um lugar pra ficar tranquilo.'],
+ jeffrey:['Ele estende a mão, como se oferecesse um último acordo.','Conhecer pessoas não é a mesma coisa que se importar com elas.'],
+ kimzinho:['Ele aperta o botão do foguete de novo. Não acontece nada.','Pra você, era só um brinquedo.'],
+ pablo:['Ele tenta sorrir para o Orelha, como se ainda pudesse convencê-lo.','Você sempre teve escolhas. Só não gostava das que não faziam os outros pagarem.'],
+ osama:['Ele tenta terminar a frase, mas a voz some antes do fim.','Você nunca terminou uma conversa. Só terminou as fitas.'],
+ juncao:['As nove vozes falam juntas. Depois, nenhuma.','']
+};
+/* depois da partida: o que ele pensa olhando as cinzas */
+const AFTER=[
+ ['Na rua também tinha gente que gostava de mandar nos outros. Nunca entendi por quê.','Se todo mundo deixasse os outros comerem em paz, já seria suficiente.'],
+ ['Ele desconfiava até da própria sombra.','Acho que um dia ele esqueceu a diferença entre estar protegido e estar sozinho.'],
+ ['Três pessoas diferentes. Três jeitos de dizer que estavam certas.','Nenhuma delas parecia se importar com quem ficava embaixo.'],
+ ['Eu abanava o rabo quando alguém olhava pra mim. Mesmo sem comida. Só queria que alguém gostasse de mim.','Ele também queria que olhassem pra ele. A diferença é que ele nunca percebeu quando alguém estava sofrendo.'],
+ ['Ele tinha ouro, guardas, paredes, túneis.','A Dona Cida tinha uma porta que não fechava direito. Mesmo assim, eu dormia melhor lá.'],
+ ['Ele parecia tão gentil quando queria alguma coisa.','Eu nunca precisei convencer a Dona Cida a me dar comida. Ela simplesmente dava.'],
+ ['Ele parecia uma criança brincando com uma coisa que não entendia.','Alguém sempre acaba pagando pelas brincadeiras dos outros.'],
+ ['Eu pensava que bastava encontrar alguém que gostasse de você.','Agora não sei se isso significa alguma coisa.'],
+ ['Ele tinha uma explicação pra tudo. Uma história, uma causa, um motivo.','Eu fazia isso também. Achava que, se entendesse por que alguém era cruel, doía menos.','Não dói menos.']
+];
+/* lembranças da Dona Cida e da rua */
+const MEM={
+ 2:['Ela nunca precisou de um livro pra saber o que era certo.','A caixa era pequena. Quando chovia, eu me encolhia pra não molhar as patas.'],
+ 5:['Ela me dava comida sem pedir nada em troca.','Ela sempre colocava um pouco a mais. Dizia que eu tava muito magro.'],
+ 6:['Ela nunca achou graça quando alguém se machucava.'],
+ 7:['Será que ela também teria desconfiado de mim?'],
+ 8:['Não quero que ela me veja assim.']
+};
+const PMEM={3:['Eu não tinha nome antes dela.'],4:['Uma caixa. Um pano. Um pouco de arroz.','Era só disso que eu precisava.','Por que não foi suficiente?']};
+const FIRST_MEM='Dona Cida dizia que eu era um bom cachorro.';
+/* a Suri percebendo que está perdendo o Orelha. s=Suri, o=Orelha */
+const SURI={
+ 0:[['s','Você está indo bem.','aba_desinteresse'],['o','Ele era estranho.'],['s','Todos são.','aba_desinteresse'],['o','Você fala como se já tivesse conhecido todos.'],['s','...','aba_constrangida']],
+ 2:[['s','Você está ficando mais quieto.','aba_constrangida'],['o','Não tenho muito o que dizer.'],['s','Antes você tinha.','aba_desinteresse'],['o','Antes eu tinha menos motivo pra ficar quieto.']],
+ 5:[['s','Você usou o item dele.','aba_sombria'],['o','Funcionou.'],['s','Não foi isso que eu perguntei.','aba_sombria'],['o','Então não pergunta.'],['s','(ela fica em silêncio)','aba_constrangida']],
+ '5b':[['s','Ele gostava de fazer tratos. Percebeu que ele nunca tinha perdido um?','aba_desinteresse'],['o','Até hoje.']],
+ 6:[['s','Você não precisa continuar olhando pras cinzas.','aba_constrangida'],['o','Eu sei.'],['s','Então por que tá olhando?','aba_constrangida'],['o','Não sei.']],
+ 7:[['s','Você ainda pensa na Dona Cida?','aba_sorriso'],['o','Todo dia.'],['s','Isso é bom.','aba_sorriso'],['o','Não tenho tanta certeza.'],['s','Tem uma coisa grande vindo. Eu tô com medo. E eu sou uma deusa.','aba_assustada']],
+ 8:[['s','Orelha... eu preciso te contar uma coisa.','aba_constrangida'],['o','Depois.'],['s','Talvez não exista depois.','aba_assustada'],['o','Então espero que seja importante.'],['s','Eu já fui como você.','aba_sombria'],['o','Eu sei.'],['s','Não. Você não sabe.','aba_sombria'],
+  ['bg','cs13'],['s','Eu não nasci deusa, sabia? Fui a primeira humana a escolher a porta da direita. Eu ganhei todas. E gostei de ganhar.','aba_sombria'],
+  ['s','Quando eu percebi o que eu tinha virado, já era tarde. Me rebaixaram pra isso aqui. Atendente de últimas chances. Pra sempre.','aba_constrangida'],
+  ['bg','cena_limbo'],['s','Seja o que for que sair dessa última porta... volta. Tá?','aba_sorriso']]
+};
+/* A Junção conhece o jeito como você jogou */
+const JUN={
+ open:[['j','ORDEM. LISTA. LIVRO. PLATEIA. OURO. ACORDO. BOTÃO. FAMÍLIA. FITA.'],['o','Eu já ouvi tudo isso.'],['j','VOCÊ APRENDEU CONOSCO.'],['o','Aprendi a reconhecer monstros.'],['j','E A USAR AS MESMAS ARMAS.'],['o','...'],['j','VOCÊ NOS JULGOU. NOS ROUBOU. NOS ESTUDOU.'],['o','Eu precisava vencer.'],['j','NÓS TAMBÉM.']],
+ stolen:[['j','VOCÊ GOSTOU DO NOSSO PODER.'],['o','Eu usei o que precisava.'],['j','NÓS SEMPRE DISSEMOS ISSO.']],
+ base:[['j','VOCÊ AINDA FINGE QUE É DIFERENTE.'],['o','Eu não sou como vocês.'],['j','ENTÃO POR QUE CONTINUA JULGANDO?'],['o','Porque alguém precisava fazer isso.']],
+ deal:[['j','VOCÊ ACEITOU NOSSA OFERTA.'],['o','Eu precisava sobreviver.'],['j','TODOS PRECISAVAM.']],
+ repeat:[['o','Cala a boca.'],['j','VOCÊ ESTÁ FICANDO PARECIDO CONOSCO.'],['o','EU DISSE PARA CALAR A BOCA!']],
+ island:[['j','NÃO LEVE PARA O LADO PESSOAL. SÃO APENAS NEGÓCIOS.'],['o','...Eu disse que ia lembrar disso.']]
+};
+async function talk(lines){for(const l of lines){const t=l[1];const ms=Math.min(3600,1100+TR(t).length*(LANG==='zh'||LANG==='ko'?110:42));if(l[0]==='e')await bubble(t,ms);else await thought(t,false,ms)}}
+/* um evento por turno, falas próprias do réu primeiro, silêncio também conta */
+async function ev(name,force){
+ if(!F||F.tut)return false;if(!force&&F.talked===F.tc)return false;
+ const ph=phase(),spec=(DLG[F.boss.id]||{})[name];F.usedEv=F.usedEv||{};
+ if(spec&&!F.usedEv[name]){F.usedEv[name]=1;F.talked=F.tc;
+  if(ph>=4){const e=spec.find(l=>l[0]==='e');await talk(e?[e,['o',pick(COLD)]]:[['o',pick(COLD)]])}else await talk(spec);return true}
+ const u=UNI[name];
+ if(u&&!force&&Math.random()<.35&&F.lastUni!==name){F.lastUni=name;F.talked=F.tc;await thought(u[ph-1],false,1700);return true}
+ return false}
+async function juncaoIntro(b){
+ const say2=async lines=>{for(const l of lines){if(l[0]==='j')await say(b.n,l[1],{sprite:b.id+'_neutro'});else await say('ORELHA',l[1],{think:l[1]!=='EU DISSE PARA CALAR A BOCA!'})}};
+ await say2(JUN.open);
+ let st=0,bs=0;for(const [k,v] of Object.entries(S.uses)){if(ITEMS[k]&&ITEMS[k].x)st+=v;else bs+=v}
+ if(S.deal)await say2(JUN.deal);
+ else if(st>bs)await say2(JUN.stolen);else await say2(JUN.base);
+ const t=topUse(),owner=BOSSES.find(x=>x.x===t);
+ if(t&&owner&&(S.uses[t]||0)>=4){await say(b.n,TR(owner.hit).toUpperCase(),{sprite:b.id+'_neutro'});await say2(JUN.repeat)}
+ if((S.uses.ilha||0)>=3)await say2(JUN.island);
+}
+async function interludeNarr(i){
+ const b=BOSSES[i];let conv=SURI[i];
+ if(i===5&&!(S.uses.ilha))conv=SURI['5b'];
+ const quiet=S.corr>=4&&!conv;
+ if(conv){for(const l of conv){if(l[0]==='bg'){setBg(l[1]);continue}if(l[0]==='s')await say('SURI',l[1],{face:l[2]});else await say('ORELHA',l[1])}}
+ else if(quiet)await say('SURI',pick(['...','(ela não olha pra você)','...Tá.']),{face:'aba_desinteresse'});
+ else{const [t,f]=INTER[i];await say('SURI',t,{face:f})}
+ for(const l of (AFTER[i]||[]))await say('ORELHA',l,{think:1});
+ for(const l of (MEM[i]||[]))await say('ORELHA',l,{think:1});
+}
+
 /* ---------- campanha ---------- */
 async function intro(b){
  setBg('arena_'+b.id);playMusic(b.id);
+ if(b.id==='juncao')return juncaoIntro(b);
  for(const l of b.intro)await say(b.n,l,{sprite:b.id+'_neutro'});
 }
 async function interlude(i){
  setBg('cena_limbo');playMusic('interludio');
- const [t,f]=INTER[i];
- if(i===5||i===6)setBg('cs13');
- const quiet=S.corr>=4&&i!==5&&i!==6;
- if(quiet)await say('SURI',pick(['...','(ela não olha pra você)','...Tá.']),{face:'aba_desinteresse'});
- else await say('SURI',t,{face:f});
- const b=BOSSES[i];if(b.after)await say('ORELHA',b.after,{think:1});
+ await interludeNarr(i);
 }
 async function campaign(){
  while(S.boss<10){
@@ -724,7 +911,7 @@ async function campaign(){
    if(res.hp<res.max)S.carry=Math.min(2,(S.carry||0)+1);
    const alma=Array.from({length:CORR_LIMIT},(_,i)=>S.corr>=i+1?'■':S.corr>=i+.5?'◧':'□').join('');
    await black(true);
-   await bigText('RÉU JULGADO: '+b.n,`${fresh?'Item roubado liberado: '+ITEMS[b.x].n+'\n':''}Alma: ${alma}  (corrupção ${S.corr} de ${CORR_LIMIT})\nRodadas ${res.round} · seus tiros ${res.shots} · vidas no fim ${res.hp}/${res.max}${res.cont?' · continuou '+res.cont+'x':''}\nVidas perdidas que você carrega: ${S.carry} (no máximo 2)`);
+   await bigText(L('RÉU JULGADO')+': '+b.n,`${fresh?L('Item roubado liberado')+': '+ITEMS[b.x].n+'\n':''}${L('Alma')}: ${alma}  (${L('corrupção')} ${S.corr} ${L('de')} ${CORR_LIMIT})\n${L('Rodadas')} ${res.round} · ${L('seus tiros')} ${res.shots} · ${L('vidas no fim')} ${res.hp}/${res.max}${res.cont?' · '+L('continuou')+' '+res.cont+'x':''}\n${L('Vidas perdidas que você carrega')}: ${S.carry} (${L('no máximo 2')})`);
    setBg('cena_mesa_base');await black(false);
    if(S.carry>0){const c=await choose([{t:'Curar 1 vida perdida'},{t:'Guardar um Osso para a próxima partida'}]);if(c===0)S.carry--;else S.bankOsso=1}
    else{S.bankOsso=1;await say('ORELHA','Guardei um Osso pra próxima mesa.',{think:1})}
@@ -735,6 +922,7 @@ async function campaign(){
   if(S.boss<10&&ph>(S.lastPhase||1)){
    if(ph>=3&&!S.puddle){S.puddle=1;await scene([{bg:'cs07'},O('A poça mostrou um cachorro que eu não conheço.'),O(PHASE_LINE[ph])])}
    else await say('ORELHA',PHASE_LINE[ph],{think:1});
+   for(let q=(S.lastPhase||1)+1;q<=ph;q++)for(const l of (PMEM[q]||[]))await say('ORELHA',l,{think:1});
    S.lastPhase=ph;
   }
   save();
@@ -743,18 +931,24 @@ async function campaign(){
 }
 const BLACK_DOG=[B('Uma última coisa. Você não foi o primeiro cachorro.','aba_sombria'),{bg:'cs14'},B('Teve um antes de você. Um vira-lata preto. Ele também escolheu a porta da direita.','aba_sombria'),B('...Eu nunca mais vi ele.','aba_constrangida')];
 async function ending(){
+ const S_=(t,f)=>({who:'ORELHA',t});
  if(S.corr<CORR_LIMIT){playMusic('final_a');
   await scene([{bg:'cs09'},B('Acabou. ...Você ainda tá aí? Tipo, você mesmo?','aba_constrangida'),O('Acho que sim. Sobrou um pouco.'),
-   {bg:'cs11'},B('A Dona Cida tá bem. Eu fui olhar. Ela ainda deixa o pano velho na porta.','aba_sorriso'),C('...Orelha? Ainda deixo teu pano aqui, viu.'),{bg:'cs09'},
+   {bg:'cs11'},B('A Dona Cida está bem. Eu fui olhar.','aba_sorriso'),O('Ela ainda deixa o pano na porta?'),B('Ainda.','aba_sorriso'),S_('...'),
+   B('Você quer ver ela?','aba_sorriso'),S_('Não sei se consigo.'),B('Ela sente sua falta.','aba_constrangida'),S_('Eu também.'),
+   C('...Orelha? Ainda deixo teu pano aqui, viu.'),{bg:'cs09'},
    B('A porta da esquerda ainda tá aberta. Eu deixei. ...Não conta pra ninguém.','aba_sorriso'),B('Dorme, Orelha. Eu fico de olho.','aba_sorriso'),
-   ...BLACK_DOG,O('Pela primeira vez, não tá chovendo.')]);
+   ...BLACK_DOG,O('Pela primeira vez, não tá chovendo.'),O('Eu passei tanto tempo tentando entender por que as pessoas eram assim.'),O('Acho que tinha esquecido que nem todas eram.')]);
   await black(true);await bigText('FINAL A: O DESCANSO','Criado por Kirk');
  }else{playMusic('final_b');
-  await scene([{bg:'cs10'},B('Orelha? ...Orelha, responde.','aba_assustada'),{who:'ORELHA',t:'Ainda tem gente lá fora.'},
-   B('Já chega. Você ganhou.','aba_constrangida'),{who:'ORELHA',t:'Ninguém ganha. Só tem a próxima cápsula.'},
-   {bg:'cs11'},O('A Dona Cida... ainda deixa o pano na porta. Não importa.'),{bg:'cs10'},
-   B('...O cargo passou pra você. Eu sinto. Eu tô... livre.','aba_assustada'),B('Desculpa. Eu devia ter fechado a porta da direita.','aba_constrangida'),
-   ...BLACK_DOG,{black:1,ms:800,text:'O Orelha senta no trono. Um tambor começa a girar.'}]);
+  await scene([{bg:'cs10'},B('Orelha? ...Orelha, responde.','aba_assustada'),S_('Ainda tem gente lá fora.'),
+   B('Já chega. Você ganhou.','aba_constrangida'),S_('Ninguém ganha. Só tem a próxima cápsula.'),
+   B('Você não precisa continuar.','aba_assustada'),S_('Preciso.'),B('Não é verdade.','aba_constrangida'),S_('Você também dizia isso?'),
+   B('...','aba_sombria'),S_('Quando ainda era humana.'),B('Eu sinto muito.','aba_constrangida'),S_('Pelo quê?'),
+   B('Por não ter conseguido te impedir.','aba_constrangida'),S_('Você me ofereceu uma escolha.'),B('Sim.','aba_sombria'),S_('Eu escolhi.'),
+   B('...O cargo passou pra você. Eu sinto. Eu tô... livre.','aba_assustada'),
+   ...BLACK_DOG,{bg:'cs11'},O('Dona Cida ainda deixa o pano na porta.'),{black:1,ms:1600},O('Não importa.'),
+   {black:1,ms:800,text:'O Orelha senta no trono. Um tambor começa a girar.'}]);
   await black(true);await bigText('FINAL B: O NOVO JUIZ','Criado por Kirk');
  }
  try{localStorage.removeItem('orelha_save')}catch(e){}
@@ -768,18 +962,32 @@ async function newGame(){
  if(c===0){await scene([B('...Boa escolha. Sério. Dorme bem, Orelha.','aba_sorriso'),{bg:'cs09'},B('Você não ia gostar do que tem lá embaixo.','aba_sorriso')]);await black(true);await bigText('FINAL SECRETO: A PORTA DA ESQUERDA','Criado por Kirk');await black(false);return showTitle()}
  await scene(TUTORIAL);playMusic('tutorial');
  let ok=false;while(!ok)ok=await fight(ABA_BOSS);
- await scene(POS_TUTORIAL);save();
+ await scene(POS_TUTORIAL);await say('ORELHA',FIRST_MEM,{think:1});save();
  await campaign();
 }
 async function cont(){$('title').classList.remove('on');$('bg').classList.add('kb');const s=load();if(!s)return newGame();S=Object.assign({uses:{},carry:0,bankOsso:0,lastPhase:1},s);await say('ORELHA',PHASE_LINE[phaseNow()],{think:1,bg:'cena_mesa_base'});await campaign()}
 function showTitle(){setBg('cena_titulo');$('bg').classList.remove('kb');playMusic('titulo');$('title').classList.add('on');$('bCont').style.display=load()?'':'none'}
 $('rotok').onclick=()=>$('rot').classList.remove('show');
-$('fs').onclick=async()=>{try{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){$('fs').textContent='Tela cheia indisponível aqui'}};
+$('fs').onclick=async()=>{try{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){$('fs').textContent=TR('Tela cheia indisponível aqui')}};
 $('mute').classList.toggle('off',muted);$('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('orelha_mute',muted?'1':'0')}catch(e){}$('mute').classList.toggle('off',muted);if(muted)music.pause();else if(musKey)music.play().catch(()=>{})};
 $('bNew').onclick=newGame;$('bCont').onclick=cont;
 // pré-carregar
 ['cs01','cs02','cs03','cs04','cs05','cena_limbo','aba_desinteresse','aba_sarcastica','orelha_f1_neutro','ui_vida','ui_vida_perdida','ui_capsula_viva','ui_capsula_vazia'].forEach(n=>{const i=new Image();i.src=A(n)});
 [...BOSSES.map(b=>b.id),'aba'].forEach(id=>hasImg(id+'_si_mesmo'));[1,2,3,4].forEach(f=>hasImg('orelha_f'+f+'_si_mesmo'));
+(function applyLang(){
+ const all=[...BOSSES,ABA_BOSS];all.forEach(b=>{if(!b.pn)b.pn=b.n});
+ document.documentElement.lang=DOG?'pt-BR':LANG;
+ if(DOG){const a=document.createElement('a');a.className='btn';a.id='bDog';a.href='cachorres.html';a.textContent='🐾 Como ler Cachorrês';$('title').appendChild(a)}
+ if(LANG==='ar')document.body.classList.add('rtl');if(['zh','ko'].includes(LANG))document.body.classList.add('cjk');
+ if(DICT){const walk=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){if(k!=='id'&&k!=='pn'&&k!=='face'&&k!=='bg'&&k!=='sprite'&&v in DICT)o[k]=DICT[v]}else if(typeof v==='object')walk(v)}};
+  [ITEMS,BOSSES,ABA_BOSS,PHASE_LINE,PROLOGO,LIMBO,TUTORIAL,POS_TUTORIAL,INTER,BLACK_DOG].forEach(walk)}
+ ['bNew','bCont','bTrailer','credit','fs','shootE','shootP','rotok'].forEach(id=>{const e=$(id);if(e)e.textContent=TR(e.textContent)});
+ document.querySelectorAll('.waitlbl,#almaw small').forEach(e=>e.textContent=TR(e.textContent));
+ const rt=$('rot').querySelector('div');if(rt&&rt.childNodes[1])rt.childNodes[1].textContent=TR('Gire o celular para jogar deitado.');
+ const cur=LANGS.find(l=>l[0]===LANG);$('bLang').textContent='🌐 '+cur[1];
+ $('bLang').onclick=async()=>{const c=$('choices');c.classList.add('langs');const i=await choose(LANGS.map(l=>({t:l[1],red:l[0]===LANG})));c.classList.remove('langs');
+  if(LANGS[i][0]!==LANG){try{localStorage.setItem('orelha_lang',LANGS[i][0])}catch(e){}location.reload()}};
+})();
 showTitle();
 window.__orelha={get F(){return F},get S(){return S},BOSSES,ITEMS};
 }

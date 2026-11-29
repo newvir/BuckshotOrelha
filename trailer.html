@@ -29,14 +29,28 @@ footer{color:var(--dim);font-size:16px}
 </style>
 </head>
 <body>
-<h1>Cachorro Orelha: <span>O Último Latido</span></h1>
+<h1>Cachorro Orelha: <span id="sub">O Último Latido</span></h1>
 <div class="frame">
   <video id="v" src="assets/trailer.mp4" controls playsinline preload="metadata" poster="assets/cena_titulo.webp"></video>
 </div>
-<p>Trailer oficial em 1080p. Use o botão de tela cheia do vídeo para assistir na qualidade máxima.</p>
+<p id="desc">Trailer oficial em 1080p. Use o botão de tela cheia do vídeo para assistir na qualidade máxima.</p>
 <div class="row">
-  <a class="btn red" href="index.html">Jogar agora</a>
+  <a class="btn red" id="play" href="index.html">Jogar agora</a>
 </div>
-<footer>Criado por Kirk</footer>
+<footer id="cr">Criado por Kirk</footer>
+<script>
+(function(){var L='pt';try{L=localStorage.getItem('orelha_lang')||'pt'}catch(e){}
+var T={en:['The Last Bark','Official trailer in 1080p. Use the video’s fullscreen button to watch at maximum quality.','Play now','Created by Kirk'],
+de:['Das letzte Bellen','Offizieller Trailer in 1080p. Nutze den Vollbild-Knopf des Videos für die maximale Qualität.','Jetzt spielen','Erstellt von Kirk'],
+ru:['Последний лай','Официальный трейлер в 1080p. Включи полноэкранный режим видео для максимального качества.','Играть','Создано Kirk'],
+zh:['最后的吠叫','1080p 官方预告片。使用视频的全屏按钮以最高画质观看。','立即游玩','由 Kirk 制作'],
+it:["L'Ultimo Latrato","Trailer ufficiale in 1080p. Usa il pulsante schermo intero del video per la massima qualità.",'Gioca ora','Creato da Kirk'],
+ar:['النباح الأخير','الإعلان الرسمي بدقة 1080p. استخدم زر ملء الشاشة لمشاهدته بأعلى جودة.','العب الآن','من إنتاج Kirk'],
+ko:['마지막 짖음','1080p 공식 트레일러. 최고 화질로 보려면 영상의 전체 화면 버튼을 누르세요.','지금 플레이','제작: Kirk'],
+es:['El Último Ladrido','Tráiler oficial en 1080p. Usa el botón de pantalla completa del video para verlo en máxima calidad.','Jugar ahora','Creado por Kirk'],
+dog:['O Último Au','Au au auuu em 1080p. Rrrr tela cheia, arf qualidade máxima. (Trailer oficial, aperta tela cheia.)','Morder o jogo','Criado por Kirk (au)']}[L];
+if(!T)return;document.documentElement.lang=L==='dog'?'pt-BR':L;if(L==='ar')document.body.dir='rtl';
+['sub','desc','play','cr'].forEach(function(id,i){document.getElementById(id).textContent=T[i]})})();
+</script>
 </body>
 </html>
