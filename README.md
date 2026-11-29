@@ -46,3 +46,10 @@ O progresso fica salvo no navegador de quem joga.
 No botão 🌐 da tela inicial: Português, English, Deutsch, Русский, 中文, Italiano, العربية, 한국어, Español, Cachorrês (com legenda) e Cachorrês raiz (sem legenda). A escolha fica salva no navegador. As traduções ficam em `i18n.js`; sem esse arquivo o jogo roda em português.
 
 A página `cachorres.html` ensina a ler o Cachorrês e tem um tradutor.
+
+## Dificuldades, conquistas e segredos
+
+- 6 dificuldades escolhidas no Novo jogo: Fácil, Médio, Difícil, Muito difícil, Impossível e Perfeito.
+- Aba de Conquistas na tela inicial (salvas no navegador, mesmo apagando o save).
+- 9 finais: A, B, C, D, E, F e o da porta da esquerda, além de vários segredos escondidos.
+- Créditos e agradecimentos na tela inicial.
