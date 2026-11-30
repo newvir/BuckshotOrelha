@@ -28,7 +28,7 @@ Funciona no PC e no celular (deitado). Não precisa instalar nada: é só abrir 
 Abrir o `index.html` com dois cliques pode bloquear as músicas. Para testar, abra um terminal nesta pasta e rode:
 
 ```
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
 Depois acesse `http://localhost:8000`.
