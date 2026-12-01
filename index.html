@@ -337,6 +337,10 @@ body,#stage{font-family:'VT323','Pixelify Sans',"Noto Sans SC","Noto Sans KR","N
 .mslot[data-card],.rovp[data-card]{cursor:pointer}
 .rlv{display:inline-block;margin-left:.4cqw;background:var(--lamp);color:#111;font-family:'Pixelify Sans',sans-serif;font-size:1cqw;padding:0 .4cqw;border-radius:.3cqw;cursor:pointer;vertical-align:middle}
 .rovlv{display:block;color:var(--lamp);font-size:1.2cqw}
+.rknow{display:flex;align-items:center;gap:.6cqw;margin-top:.5cqw;background:rgba(8,10,6,.9);border:.25cqw solid #e9e1c4;border-radius:.4cqw;padding:.3cqw .8cqw;animation:rkn .5s cubic-bezier(.2,1.6,.4,1)}
+.rknow img{height:3cqw;image-rendering:pixelated}.rknow span{display:flex;flex-direction:column}.rknow small{font-size:1cqw;color:var(--dim)}
+.rknow b{font-family:'Pixelify Sans',sans-serif;font-size:1.8cqw}.rknow.v{border-color:#ff5a4e}.rknow.v b{color:#ff6a5e}.rknow.z b{color:#e9e1c4}
+@keyframes rkn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 #achBox{position:absolute;inset:0;z-index:50;background:rgba(7,8,10,.97);display:none;flex-direction:column;padding:2cqw 3cqw;gap:1cqw}
 #achBox.on{display:flex}
 #achBox .ah{display:flex;align-items:center;gap:2cqw}
@@ -1706,7 +1710,8 @@ const RL={};
 function rateOk(from,m){const now=Date.now();let r=RL[from];if(!r||now-r.t>3000){r=RL[from]={t:now,n:0}}if(++r.n>40)return false;
  try{if(JSON.stringify(m).length>65536)return false}catch(e){return false}return true}
 /* código da sala = impressão digital do anfitrião (ninguém mais consegue se passar por ele) */
-async function hostCode(selfId){return 'ORE-'+await h32('ore-host:'+selfId,6)}
+async function hostCode(selfId,salt){return 'ORE-'+await h32('ore-host:'+selfId+':'+String(salt||'').slice(0,12),6)}
+function rndSalt(){const a=new Uint8Array(6);crypto.getRandomValues(a);return b32(a,8)}
 /* validação do estado da partida recebido da rede */
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v||0)));
 const idOk=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v);
@@ -1874,15 +1879,15 @@ function onlineConsent(next){const box=$('achBox');
  $('ocYes').onclick=()=>{lsSet('orelha_online','1');presStart();next()};
  $('ocNo').onclick=()=>{lsSet('orelha_online','0');clearInterval(PR.iv);if(!MP.adOn&&!MP.browsing&&MP.lob){try{MP.lob.leave()}catch(e){}MP.lob=null}next()};
  box.classList.add('on')}
-function plDraw(){const el=$('plList');if(!el||!PR.tab||!$('achBox').classList.contains('on'))return;const p=pf(),tab=PR.tab,me=p.playerId;
- const onl=Object.entries(PR.on).filter(([k,o])=>o.d.pid!==me&&!isBlocked(o.d.pid,o.d.code));
+function plDraw(){const el=$('plList');if(!el||!PR.tab||!$('achBox').classList.contains('on'))return;const p=pf(),tab=PR.tab,me=ID.kid;
+ const myKid=ID.kid,onl=Object.entries(PR.on).filter(([k,o])=>!isBlocked(o.d.pid,o.d.code));
  const isF=d=>p.friends.some(f=>f.pid?f.pid===d.pid:f.code===d.code);
  const stTxt=o=>TR(o.s)+(o.s==='Na campanha'&&o.boss?` (${esc(TR('réu'))} ${o.boss})`:'');
  const row=(d,extra,btns,peer)=>`<div class="plr">${miniAv(d)}<div class="pln"><b>${esc(d.name)}</b><small>${esc(TR('Nível'))} ${d.lvl} · ${esc(TR(d.title))}</small>${extra}</div><div class="plb">${btns}</div></div>`;
  const bt=(a,t,red,ic)=>`<button class="btn${red?' red':''}" data-a="${a}">${ic?`<img class="bic" src="${A(ic)}" alt="">`:''}${esc(TR(t))}</button>`;
  let h='';
- if(tab==='online'){h=onl.length?onl.map(([peer,o])=>row(o.d,`<small class="plon"><img src="${A('ui_online')}" alt="">${stTxt(o)}</small>`,
-  `<span data-peer="${esc(peer)}">${bt('card','Ver perfil')}${isF(o.d)?'':bt('add','Adicionar',0,'ui_add_amigo')}${bt('inv','Chamar para jogar',1,'ui_convite')}${bt('blk','Bloquear')}</span>`)).join(''):`<p class="pemp">${esc(!presOn()?TR('Você está invisível. Fique visível para ver e chamar jogadores.'):MP.lob?TR('Ninguém online agora.'):TR('Conectando...'))}</p>`}
+ if(tab==='online'){h=onl.length?onl.map(([peer,o])=>row(o.d,`<small class="plon"><img src="${A('ui_online')}" alt="">${stTxt(o)}${o.d.pid===myKid?' · '+esc(TR('você em outra aba')):''}</small>`,
+  `<span data-peer="${esc(peer)}">${bt('card','Ver perfil')}${isF(o.d)||o.d.pid===myKid?'':bt('add','Adicionar',0,'ui_add_amigo')}${bt('inv','Chamar para jogar',1,'ui_convite')}${bt('blk','Bloquear')}</span>`)).join(''):`<p class="pemp">${esc(!presOn()?TR('Você está invisível. Fique visível para ver e chamar jogadores.'):MP.lob?TR('Ninguém online agora.'):TR('Conectando...'))}</p>`}
  if(tab==='amigos'){h=p.friends.length?p.friends.map((f,i)=>{const on=onl.find(([k,o])=>f.pid?o.d.pid===f.pid:o.d.code===f.code);const d=on?on[1].d:(f.card||{name:f.name,lvl:1,title:'Réu primário',av:'ch:orelha'});
   return row(d,on?`<small class="plon"><img src="${A('ui_online')}" alt="">${stTxt(on[1])}</small>`:`<small class="ploff"><img src="${A('ui_offline')}" alt="">${esc(TR('Offline'))}${f.last?' · '+esc(TR('visto'))+' '+new Date(f.last).toLocaleDateString():''}</small>`,
    `<span data-f="${i}"${on?` data-peer="${esc(on[0])}"`:''}>${f.card||on?bt('card','Ver perfil'):''}${on?bt('inv','Chamar para jogar',1,'ui_convite'):''}${bt('rm','Remover')}${bt('blk','Bloquear')}</span>`)}).join(''):`<p class="pemp">${esc(TR('Adicione amigos pelo código ou pela lista de online.'))}</p>`}
@@ -1933,7 +1938,7 @@ let NETMOD=null;
 async function netMod(){if(NETMOD)return NETMOD;for(const u of ['https://cdn.jsdelivr.net/npm/trystero@0.21/+esm','https://esm.sh/trystero@0.21']){try{const m=await import(u);if(m&&m.joinRoom){NETMOD=m;return m}}catch(e){}}throw new Error('lib')}
 async function netRoom(code){
  const mod=await netMod();
- const room=mod.joinRoom({appId:'cachorro-orelha-o-ultimo-latido',rtcConfig:ICE},code);
+ let room;try{room=mod.joinRoom({appId:'cachorro-orelha-o-ultimo-latido',rtcConfig:ICE},code)}catch(e){await sleep(1500);room=mod.joinRoom({appId:'cachorro-orelha-o-ultimo-latido',rtcConfig:ICE},code)}
  const [tx,rx]=room.makeAction('m');
  const n={selfId:mod.selfId,kind:'room',send:(m,to)=>tx(m,to||null),onMsg:null,onJoin:null,onLeave:null,leave:()=>{try{room.leave()}catch(e){}}};
  rx((m,from)=>{if(!rateOk(from,m))return;n.onMsg&&n.onMsg(m,from)});room.onPeerJoin(id=>n.onJoin&&n.onJoin(id));room.onPeerLeave(id=>n.onLeave&&n.onLeave(id));
@@ -1952,7 +1957,7 @@ function netManual(){
 /* ---------- rede: mensagens ---------- */
 function mpMe(){const p=profile();return {name:p.nickname||'CACHORRO',pid:p.playerId,ch:myCh(),pf:myPub()}}
 function mpWire(){const n=MP.net;
- n.onJoin=id=>{if(MP.host){n.send({t:'host'},id);mpLobbySend()}else n.send({t:'hi',...mpMe()},id)};
+ n.onJoin=id=>{if(MP.host){n.send({t:'host',salt:MP.salt||''},id);mpLobbySend()}else n.send({t:'hi',...mpMe()},id)};
  n.onLeave=id=>{if(MP.host){MP.lobby=MP.lobby.filter(p=>p.peer!==id);if(MP.g){const pl=MP.g.ps.find(p=>p.id===id&&p.alive);if(pl){pl.alive=false;pl.left=true;MP.g.ev={k:'left',a:pl.id};mpAfter(pl===MP.g.ps[MP.g.turn])}}mpLobbySend()}
   else if(id===MP.hostId){mpToast(TR('O anfitrião saiu da mesa.'));MP.hostId=null;if(MP.g)MP.g.over={host:1};mpRender()}};
  n.onMsg=(m,from)=>{if(!m||!m.t)return;
@@ -1960,7 +1965,7 @@ function mpWire(){const n=MP.net;
    else if(m.t==='act')mpAct(from,m.a);
    else if(m.t==='ch'){const pl=MP.lobby.find(p=>p.peer===from);if(pl&&!MP.g){pl.ch=CHARS.some(c=>c.id===m.ch)?m.ch:'orelha';mpLobbySend()}}}
   else{if(m.t==='host'){if(MP.hostId)return;if(n.kind!=='room'){MP.hostId=from;n.send({t:'hi',...mpMe()},from);return}
-    hostCode(from).then(c=>{if(c===MP.code&&!MP.hostId&&MP.net===n){MP.hostId=from;n.send({t:'hi',...mpMe()},from)}})}
+    hostCode(from,m.salt).then(c=>{if(c===MP.code&&!MP.hostId&&MP.net===n){MP.hostId=from;n.send({t:'hi',...mpMe()},from)}})}
    else if(from!==MP.hostId)return;
    else if(m.t==='lobby'){MP.lobby=mpCleanLobby(m.l);MP.mode=['duel','2v2','ffa'].includes(m.mode)?m.mode:'duel';MP.pub=!!m.pub;if(MP.g&&MP.g.over){MP.g=null;MP.view=null;MP.lastSeq=-1}if(!MP.g)mpLobbyView()}
    else if(m.t==='st'){const g=mpClean(m.s);if(!g)return;MP.g=g;MP.known=(Array.isArray(m.k)?m.k:[]).slice(0,16).map(v=>v==='L'||v==='B'?v:null);mpRender()}}}}
@@ -2032,7 +2037,7 @@ function mpCreateAsk(){
 const PRACA='ORE-PRACA-V1';
 async function lobbyNet(){if(MP.lob)return MP.lob;if(!MP.lobP)MP.lobP=netRoom(PRACA).then(n=>{MP.lob=n;MP.lobP=null;n.onMsg=praMsg;n.onJoin=praJoin;n.onLeave=praLeave;return n},e=>{MP.lobP=null;throw e});return MP.lobP}
 function lobbyLeave(){clearInterval(MP.adT)}
-function mpAd(){return {t:'ad',code:MP.code,host:mpMe().name,n:MP.lobby.length,mode:MP.mode||'duel',open:!MP.g||!!MP.g.over}}
+function mpAd(){return {t:'ad',code:MP.code,salt:MP.salt||'',host:mpMe().name,n:MP.lobby.length,mode:MP.mode||'duel',open:!MP.g||!!MP.g.over}}
 function mpAdvertise(){clearInterval(MP.adT);
  if(!(MP.pub&&MP.host&&MP.net&&MP.net.kind==='room'&&!MP.practice)){if(MP.lob&&MP.adOn){try{MP.lob.send({t:'gone',code:MP.code})}catch(e){}}MP.adOn=false;if(!MP.browsing)lobbyLeave();return}
  lobbyNet().then(n=>{if(!MP.pub||!MP.host)return;MP.adOn=true;
@@ -2048,15 +2053,17 @@ async function mpBrowse(){mpLeave();MP.browsing=true;MP.ads={};MP.brSt=TR('Procu
   document.querySelectorAll('#mpBox [data-code]').forEach(b=>b.onclick=()=>{const c=b.dataset.code;MP.browsing=false;clearInterval(MP.brT);lobbyLeave();mpJoin(c)})};
  draw();clearInterval(MP.brT);MP.brT=setInterval(draw,1500);
  try{const n=await lobbyNet();if(!MP.browsing)return;
-  MP.brMsg=async(m,from)=>{if(!m||!MP.browsing)return;const code=String(m.code||'');if(!/^ORE-[A-Z2-9]{6}$/.test(code))return;if(await hostCode(from)!==code)return;
+  MP.brMsg=async(m,from)=>{if(!m||!MP.browsing)return;const code=String(m.code||'');if(!/^ORE-[A-Z2-9]{6}$/.test(code))return;if(await hostCode(from,m.salt)!==code)return;
    if(m.t==='gone'){delete MP.ads[code];draw();return}
    if(m.t==='ad'){const isNew=!MP.ads[code];MP.ads[code]={code,from,ts:Date.now(),host:String(m.host||'?').replace(/[<>]/g,'').slice(0,16).toUpperCase(),n:Math.max(1,Math.min(4,+m.n||1)),mode:['duel','2v2','ffa'].includes(m.mode)?m.mode:'duel',open:!!m.open};if(isNew)draw()}}}
  catch(e){MP.brSt=TR('Não deu para conectar à lista de salas.');draw()}}
-async function mpCreate(pub){MP.pub=!!pub;MP.host=true;MP.code='ORE-......';MP.lobby=[{peer:'?',...mpMeL()}];mpLobbyView(TR('Conectando aos servidores públicos...'));
- try{const mod=await netMod();MP.code=await hostCode(mod.selfId);MP.net=await netRoom(MP.code)}catch(e){mpLobbyView(TR('Não deu para abrir a sala online. Use os códigos manuais.'));return}
+function mpNetReset(){clearTimeout(MP.timer);if(MP.adOn&&MP.lob){try{MP.lob.send({t:'gone',code:MP.code})}catch(e){}}MP.adOn=false;clearInterval(MP.adT);MP.browsing=false;clearInterval(MP.brT);
+ if(MP.net){try{MP.net.leave()}catch(e){}}MP.net=null;MP.g=null;MP.view=null;MP.lobby=[];MP.host=false;MP.hostId=null;MP.sel=null;MP.practice=false;MP.hist=[];MP.loadR=null;MP.animSeq=null;MP.roomSeq=null;MP.wasMy=false;MP.busyUntil=0;$('mpGame').classList.remove('on')}
+async function mpCreate(pub){mpNetReset();MP.pub=!!pub;MP.host=true;MP.code='ORE-......';MP.lobby=[{peer:'?',...mpMeL()}];mpLobbyView(TR('Conectando aos servidores públicos...'));
+ try{const mod=await netMod();MP.salt=rndSalt();MP.code=await hostCode(mod.selfId,MP.salt);MP.net=await netRoom(MP.code)}catch(e){mpLobbyView(TR('Não deu para abrir a sala online. Use os códigos manuais.'));return}
  MP.lobby[0].peer=MP.net.selfId;mpWire();mpLobbyView();mpAdvertise()}
 function mpMeL(){const m=mpMe();return {name:m.name,pid:m.pid,ch:m.ch,pf:m.pf}}
-async function mpJoin(code){code=String(code||'').trim().toUpperCase();if(!code)return;if(!/^ORE-/.test(code))code='ORE-'+code;MP.host=false;MP.code=code;MP.lobby=[];
+async function mpJoin(code){code=String(code||'').trim().toUpperCase().replace(/\s+/g,'');if(!code)return;if(!/^ORE-/.test(code))code='ORE-'+code;mpNetReset();MP.host=false;MP.code=code;MP.lobby=[];
  mpLobbyView(TR('Procurando a sala...'));try{MP.net=await netRoom(code)}catch(e){mpLobbyView(TR('Não deu para conectar. Use os códigos manuais.'));return}mpWire()}
 function mpLobbyView(status){if(MP.g&&!MP.g.over)return;$('mpGame').classList.remove('on');const host=MP.host;
  const modes=['duel','2v2','ffa'].map(m=>`<button class="btn${MP.mode===m?' red':''}" data-m="${m}" ${host?'':'disabled'}>${esc(TR(MPT['mode_'+m]))}</button>`).join('');
@@ -2263,7 +2270,7 @@ const myBanner=my&&calm&&Date.now()-(MP.myT||0)<1600;
   return `<div class="ritems-fx" style="--age:${age}ms">${o}</div>`})()}${mp&&!mp.alive&&!g.over&&!(e&&e.k==='shot'&&e.dead===me&&ph<2)?`<div class="rspec">${esc(TR('Você caiu. Assistindo até o fim.'))}</div>`:''}${myBanner?`<div class="rturn" style="--age:${Date.now()-MP.myT}ms">${esc(TR('SUA VEZ'))}</div>`:''}<div class="redge${my&&(calm||(e&&e.a===me&&!loading&&!loadWait))?' on':''}"></div>
  <div class="rme${my?' turn':''}${mp&&!mp.alive?' dead':''}">
   ${myShot?`<img class="rgun${selfShot?' self':''}" src="${A(myHands(mp,1))}" style="transform:translateX(-50%) rotate(${rot}deg)" alt="">`:`<img class="rpaws" src="${A(myHands(mp,0))}" alt="">`}
-  ${mp?`<div class="rmine"><div class="rmname">${esc(mp.name)} ${chargeBox(mp)} ${st(mp)}</div></div><div class="rbar">${Array.from({length:8},(_,k)=>{const it=mp.items[k];if(it)return `<button class="rslot${MP.sel===k?' sel':''}${nwAge>=0&&nwAge<3200&&k>=MP.newIt.from?' nw':''}" style="--age:${Math.max(0,nwAge)}ms" data-own="1" data-it="${k}" ${my?'':'disabled'} title="${esc(TR(ITEMS[it].n))}"><img src="${A(IMG[it])}" alt=""><i>${k+1}</i></button>`;const q=mp.q[k-mp.items.length];if(q)return `<div class="rslot lk"><img src="${A(IMG[q.it])}" alt=""><img class="qic" src="${A('mp_icone_quarentena')}" alt=""><b>${q.r}</b></div>`;return '<div class="rslot empty"></div>'}).join('')}</div>
+  ${mp?`<div class="rmine"><div class="rmname">${esc(mp.name)} ${chargeBox(mp)} ${st(mp)}</div>${kn[0]&&!loading&&!loadWait?`<div class="rknow ${kn[0]==='L'?'v':'z'}"><img src="${A(kn[0]==='L'?'ui_capsula_viva':'ui_capsula_vazia')}" alt=""><span><small>${esc(TR('Próxima bala'))}</small><b>${esc(TR(kn[0]==='L'?'VIVA':'VAZIA'))}</b></span></div>`:''}</div><div class="rbar">${Array.from({length:8},(_,k)=>{const it=mp.items[k];if(it)return `<button class="rslot${MP.sel===k?' sel':''}${nwAge>=0&&nwAge<3200&&k>=MP.newIt.from?' nw':''}" style="--age:${Math.max(0,nwAge)}ms" data-own="1" data-it="${k}" ${my?'':'disabled'} title="${esc(TR(ITEMS[it].n))}"><img src="${A(IMG[it])}" alt=""><i>${k+1}</i></button>`;const q=mp.q[k-mp.items.length];if(q)return `<div class="rslot lk"><img src="${A(IMG[q.it])}" alt=""><img class="qic" src="${A('mp_icone_quarentena')}" alt=""><b>${q.r}</b></div>`;return '<div class="rslot empty"></div>'}).join('')}</div>
   ${my&&calm&&canT(mp)&&!sel?`<button class="btn red rself" data-tg="${esc(me)}">${esc(TR('Atirar em mim'))}</button>`:''}`:''}
  </div>
  ${sel&&MP_TARGET.includes(sel)?(()=>{const foes=others.filter(p=>p.alive&&(g.mode!=='2v2'||p.team!==mp.team));const pickItem=sel==='livro'||sel==='ilha';
